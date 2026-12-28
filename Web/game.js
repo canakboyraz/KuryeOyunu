@@ -686,7 +686,7 @@ function beacon(col){const g=new T.Group(),u={c:{value:col.clone()},uT:U.t,near:
  g.setColor=c=>{u.c.value.copy(c);bmt.color.copy(c).multiplyScalar(1.6);gem.material.color.copy(c);gem.material.emissive.copy(c)};g.gem=gem;scene.add(g);g.visible=false;return g}
 const mark=beacon(YEL);
 // yoldaki rota şeridi: sürüş şeridinde akan oklar
-const RB=70,ribG=new T.BufferGeometry();{const ix=[];for(let i=0;i<RB-1;i++)ix.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3);ribG.setAttribute('position',new T.BufferAttribute(new Float32Array(RB*6),3));ribG.setAttribute('rs',new T.BufferAttribute(new Float32Array(RB*4),2));ribG.setIndex(ix)}
+const RB=70,ribR=[];let ribG,ribK=0;for(let q=0;q<4;q++){ribG=new T.BufferGeometry();ribR.push(ribG);const ix=[];for(let i=0;i<RB-1;i++)ix.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3);ribG.setAttribute('position',new T.BufferAttribute(new Float32Array(RB*6),3));ribG.setAttribute('rs',new T.BufferAttribute(new Float32Array(RB*4),2));ribG.setIndex(ix)}
 const rib=new T.Mesh(ribG,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,uniforms:{uT:U.t,uN:U.lit},
  vertexShader:`attribute vec2 rs;varying vec2 vR;void main(){vR=rs;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec2 vR;uniform float uT,uN;void main(){float e=abs(vR.x);float c=fract((vR.y+e*1.5)/4.5-uT*1.3);float fw=fwidth(vR.y)/4.5;float ar=smoothstep(.0,.06+fw,c)*(1.-smoothstep(.42-fw,.5+fw,c));ar=mix(ar,.45,smoothstep(.2,.6,fw));
@@ -706,7 +706,7 @@ function laneLine(){       // yol ortası noktalarını sağ şeride kaydır, k�
   const o=[q[0]];
   for(let i=1;i<q.length-1;i++){const a=q[i-1],b=q[i],c=q[i+1],l1=hypot(a[0]-b[0],a[1]-b[1]),l2=hypot(c[0]-b[0],c[1]-b[1]);if(l1<.2||l2<.2)continue;const k1=min(6,l1*.48)/l1,k2=min(6,l2*.48)/l2,s_=[lerp(b[0],a[0],k1),lerp(b[1],a[1],k1)],e=[lerp(b[0],c[0],k2),lerp(b[1],c[1],k2)];for(let n=0;n<=5;n++){const u=n/5,w=1-u;o.push([w*w*s_[0]+2*w*u*b[0]+u*u*e[0],w*w*s_[1]+2*w*u*b[1]+u*u*e[1]])}}
   o.push(q[q.length-1]);return o}
-function drawRib(){const o=laneLine(),P_=ribG.attributes.position,Q_=ribG.attributes.rs;let i=0,acc=0,n=0,st=2.7;for(let s_=0;n<RB;s_+=st){while(i<o.length-2&&acc+hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1])<s_){acc+=hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1]);i++}
+function drawRib(){ribG=rib.geometry=ribR[ribK++%4];const o=laneLine(),P_=ribG.attributes.position,Q_=ribG.attributes.rs;let i=0,acc=0,n=0,st=2.7;for(let s_=0;n<RB;s_+=st){while(i<o.length-2&&acc+hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1])<s_){acc+=hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1]);i++}
    const L=hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1])||1,u=min(1,(s_-acc)/L),x=lerp(o[i][0],o[i+1][0],u),z=lerp(o[i][1],o[i+1][1],u),dx=(o[i+1][0]-o[i][0])/L,dz=(o[i+1][1]-o[i][1])/L,W=1.05,y=groundY(x,z)+.09;
    P_.setXYZ(n*2,x-dz*W,max(y,groundY(x-dz*W,z+dx*W)+.05),z+dx*W);P_.setXYZ(n*2+1,x+dz*W,max(y,groundY(x+dz*W,z-dx*W)+.05),z-dx*W);Q_.setXY(n*2,1,s_);Q_.setXY(n*2+1,-1,s_);n++;if(u>=1)break}
   ribG.setDrawRange(0,max(0,n-1)*6);P_.needsUpdate=Q_.needsUpdate=true}
@@ -781,8 +781,8 @@ let near=[];
 function drawSig(t,re){if(re)near=poles.map(p=>[hypot(p.x-pl.x,p.z-pl.z),p]).sort((a,b)=>a[0]-b[0]).slice(0,NL).map(a=>a[1]);near.forEach((p,n)=>{const st=phase(p.i,p.j,t)[p.d%2],c=cos(p.a),s=sin(p.a);for(let h=0;h<2;h++)for(let k=0;k<3;k++){const lx=h?0:2.9,lz=h?.27:.17,y=(h?3.2:5.3)+.37-k*.37,id=(n*2+h)*3+k;sigs.setMatrixAt(id,mat4(p.x+lx*c+lz*s,.16+y,p.z-lx*s+lz*c));sigs.setColorAt(id,LC[k][st===2-0&&k===2||st===1&&k===1||st===0&&k===0?0:1])}});sigs.instanceMatrix.needsUpdate=true;if(sigs.instanceColor)sigs.instanceColor.needsUpdate=true}
 
 /* ───────── Yağmur ───────── */
-const RN=1500,rainG=new T.BufferGeometry(),rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=rr(-25,25),y=rr(0,22),z=rr(-25,25);rp.set([x,y,z,x+.05,y+.85,z],i*6)}rainG.setAttribute('position',new T.BufferAttribute(rp,3));
-const rainM=new T.LineBasicMaterial({color:0xbcd2e0,transparent:true,opacity:0,fog:false}),rain=new T.LineSegments(rainG,rainM);rain.frustumCulled=false;scene.add(rain);
+const RN=1500,rainG=new T.BufferGeometry(),rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=rr(-25,25),y=rr(0,22),z=rr(-25,25);rp.set([x,y,z,x+.05,y+.85,z],i*6)}rainG.setAttribute('position',new T.BufferAttribute(rp,3));rainG.setAttribute('uv2_',new T.BufferAttribute(new Float32Array(RN*2).map((_,i)=>i%2),1));
+const rainM=new T.LineBasicMaterial({color:0xbcd2e0,transparent:true,opacity:0,fog:false}),rainQ=(rainM.onBeforeCompile=q=>{q.uniforms.uT=U.t;q.vertexShader='uniform float uT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ry_=position.y-uv2_*.85;transformed.y=mod(ry_-uT*24.,22.)+uv2_*.85;').replace('void main() {','attribute float uv2_;\nvoid main() {')},1),rain=new T.LineSegments(rainG,rainM);rain.frustumCulled=false;scene.add(rain);
 
 /* ───────── Yol bulma ───────── */
 const nid=(i,j)=>i*(NZ+1)+j;
@@ -1146,7 +1146,7 @@ function visuals(dt,t){
   cam.updateProjectionMatrix();dome.position.copy(cam.position);
   // gölge: oyuncunun önündeki alanı izler
   const fx=pl.x+sin(pl.a)*(LITE?20:28),fz=pl.z+cos(pl.a)*(LITE?20:28);const sn=1.2;sun.target.position.set(round(fx/sn)*sn,0,round(fz/sn)*sn);sun.position.copy(sun.target.position).addScaledVector(lightDir,260);
-  rain.visible=wet>.05;if(rain.visible){rainM.opacity=wet*.32;const a=rainG.attributes.position.array;for(let i=0;i<RN;i++){let y=a[i*6+1]-24*dt;if(y<0)y+=22;a[i*6+1]=y;a[i*6+4]=y+.85}rainG.attributes.position.needsUpdate=true;rain.position.set(cam.position.x,cam.position.y-9,cam.position.z)}
+  rain.visible=wet>.05;if(rain.visible){rainM.opacity=wet*.32;rain.position.set(cam.position.x,cam.position.y-9,cam.position.z)}
 }
 
 /* ───────── Çevrimiçi: aynı şehirde diğer kuryeler ─────────
@@ -1281,7 +1281,7 @@ function setQ(q){Q=q;const w=innerWidth,h=innerHeight;ren.setPixelRatio(PR());re
   comp?.renderTarget1.dispose();comp?.renderTarget2.dispose();bloom?.dispose();comp=null;
   if(q>(LITE?1:0)){const s=ren.getDrawingBufferSize(new T.Vector2());comp=new EffectComposer(ren,new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:q>1?4:0}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new T.Vector2(s.x/2,s.y/2),.42,.55,1);bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv );texel=vec4(min(max(texel.rgb,vec3(0.)),vec3(40.)),1.);');comp.addPass(bloom);comp.addPass(new OutputPass());bSize()}}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();setRes(RS)});
-const draw=()=>comp?comp.render():ren.render(scene,cam);
+const draw=()=>{ring();comp?comp.render():ren.render(scene,cam)};
 packSave=()=>{if(!playing)return;S.pos=[pl.x,pl.z,pl.a].map(v=>+v.toFixed(2));S.hour=+hour.toFixed(3);S.jobs=jobs.filter(j=>!j.gold).map(j=>({...j}))};
 setInterval(()=>playing&&!paused&&save(),6000);
 for(const e of['pagehide','visibilitychange'])addEventListener(e,()=>{if(playing&&(e==='pagehide'||document.hidden)&&!(SRV&&S.ses))save()});
@@ -1299,7 +1299,7 @@ function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.
   try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
   ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
 async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
-  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.cpu)localStorage.setItem('kapida-hiz4',i)}catch{}}
+  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.cpu)localStorage.setItem('kapida-hiz5',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
   if(gov.was&&gov.since>=2){const w=gov.was;gov.was=0;if(a>w*.93&&a>want*1.13){gov.cpu=1;STEP=[...new Set(STEP.map(e=>e[0]))].map(q=>[q,1]);const k=STEP.findIndex(e=>e[0]===Q);setStep(min(k+1,STEP.length-1));return}}
@@ -1315,13 +1315,19 @@ function frame(ms){
   govern(raw);
 }
 const game=window.game={S,pl,inp,cars,step(dt=1/60,n=1){for(let i=0;i<n;i++){clockT+=dt;if(playing)update(dt);visuals(dt,clockT)};if(playing){hud();drawMini()}},draw,set(o){if('hour'in o)hour=o.hour;if('wet'in o){wet=wetT=o.wet;wetNext=hour}},get jobs(){return jobs},get offer(){return offer},get rt(){return rt},npcs,net,toast,carN,pedN,people,bonusWins,bonusNow,dayNo,chat,say,cleanText,others,takePeer,goldRound,save,scene,solidAt,camP,HORNS,playHorn,cam,laneLine,firmUI,setFirm,places,openGal,ride,goTo,accept,talk,stops,route,setQ,ren,get paused(){return paused}};
-/* Hareketli bütün örnek tabloları tek ortak tampona taşınır: karede ~23 yerine 1 yükleme. Tümleşik kartlarda her yükleme bekleme demek */
-{const L=[];scene.traverse(m=>{if(m.isInstancedMesh&&!m.frustumCulled)L.push(m)});const seen=new Map();let n=0;for(const m of L)if(!seen.has(m.instanceMatrix)){seen.set(m.instanceMatrix,n);n+=m.instanceMatrix.count}
- const all=new Float32Array(n*16),buf=new T.InstancedInterleavedBuffer(all,16,1);buf.setUsage(T.DynamicDrawUsage);const made=new Map();
- for(const m of L){const o=m.instanceMatrix,b=seen.get(o);if(!made.has(o)){all.set(o.array,b*16);const at=new T.InterleavedBufferAttribute(buf,16,b*16);made.set(o,at)}m.instanceMatrix=made.get(o);m.setMatrixAt=(i,x)=>{x.toArray(all,(b+i)*16)}}game.dyn=[L.length,made.size,n]}
+/* Hareketli bütün örnek tabloları tek ortak dizide durur ve dört tampona sırayla yüklenir. Kart, o an çizdiği tampona yazılınca bekler;
+   sırayla kullanınca beklemez (tümleşik kartta 40 → 60 kare) */
+const RING=4;let ringN=0,colD=RING;const ringL=[],ringM=[],ringC=[];
+{scene.traverse(m=>{if(m.isInstancedMesh&&!m.frustumCulled)ringL.push(m)});
+ const pack=(get,sz)=>{const at=new Map();let n=0;for(const m of ringL){const a=get(m);if(a&&!at.has(a)){at.set(a,n);n+=a.count}}const all=new Float32Array(n*sz);for(const[a,b]of at)all.set(a.array.subarray(0,a.count*sz),b*sz);
+  const R=Array.from({length:RING},()=>{const b=new T.InstancedInterleavedBuffer(all,sz,1);b.setUsage(T.DynamicDrawUsage);const M=new Map([...at].map(([a,o])=>[a,new T.InterleavedBufferAttribute(b,sz,o*sz)]));return{b,a:ringL.map(m=>{const a=get(m);return a?M.get(a):null})}});return{all,R,base:ringL.map(m=>{const a=get(m);return a?at.get(a):0})}};
+ const A=pack(m=>m.instanceMatrix,16),K=pack(m=>m.instanceColor,3);ringM.push(...A.R);ringC.push(...K.R);
+ ringL.forEach((m,i)=>{const b=A.base[i],c=K.base[i];m.setMatrixAt=(k,x)=>{x.toArray(A.all,(b+k)*16)};if(m.instanceColor)m.setColorAt=(k,x)=>{x.toArray(K.all,(c+k)*3);colD=RING}})}
+function ring(){const k=ringN++%RING,A=ringM[k],K=ringC[k];A.b.needsUpdate=true;if(colD>0){colD--;K.b.needsUpdate=true}for(let i=0;i<ringL.length;i++){ringL[i].instanceMatrix=A.a[i];if(K.a[i])ringL[i].instanceColor=K.a[i]}}
+ring();
 scene.updateMatrixWorld(true);scene.traverse(m=>{if(m.isInstancedMesh&&m.parent===scene){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false}});
 cars.forEach(c=>spawnCar(c,true));
-{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz4')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
+{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz5')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
 visuals(.016,0);
 // bütün gölgelendiriciler oyundan önce derlenir, yolda takılma olmaz
 {const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await(ren.compileAsync?Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,9000))]):ren.compile(scene,cam))}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false}
