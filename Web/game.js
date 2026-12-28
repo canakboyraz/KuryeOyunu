@@ -1292,13 +1292,17 @@ function restore(){                 // kaldığın yerden: konum, saat, eldeki i
 /* Kare hızı yöneticisi: basamak basamak iner [kalite, çözünürlük]. Ekranın kendi hızı (düşük güç modunda 30) açılışta ölçülür. */
 const STEP=LITE?[[2,1],[2,.85],[1,.85],[1,.72],[0,.72],[0,.6]]:[[3,1],[3,.85],[2,.85],[2,.7],[1,.7],[0,.7]];
 const gov={base:1/60,b:[],i:0,up:0,fail:0,bad:0,since:99,skip:30};
-async function setStep(i){const[q,r]=STEP[i];gov.i=i;
-  if(q!==Q&&ren.compileAsync&&!gov.busy){gov.busy=1;const o=sun.castShadow;try{sun.castShadow=q>0;const direct=q<=(LITE?1:0);if(!direct&&comp)ren.setRenderTarget(comp.renderTarget1);const w=ren.compileAsync(scene,cam);ren.setRenderTarget(null);sun.castShadow=o;await Promise.race([w,new Promise(f=>setTimeout(f,6000))])}catch{}sun.castShadow=o;gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
+// bir kalite basamağının gölgelendiricilerini arkada hazırlar; hazır olmayan basamağa geçilmez
+const warm=new Map();let rtA=null;
+function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.compileAsync)return;const o=sun.castShadow,hid=[];scene.traverse(x=>{if(!x.visible){hid.push(x);x.visible=true}});let w;
+  try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
+  ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
+async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
   gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{localStorage.setItem('kapida-hiz3',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
   if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1)setStep(min(STEP.length-1,gov.i+(a>want*2?2:1)))}
-  else if(gov.bad=0,gov.i>0&&gov.fail<2&&++gov.up>=(gov.fail?60:14)){setStep(gov.i-1);gov.rose=1}}
+  else if(gov.bad=0,gov.i>0&&STEP[gov.i-1][0]===Q&&gov.fail<2&&++gov.up>=(gov.fail?60:14)){setStep(gov.i-1);gov.rose=1}}
 let sdt=1/60;const smooth=r=>{sdt+=(r-sdt)*(abs(r-sdt)>sdt*.6?.5:.12);return sdt};       // titreyen kare aralığını yumuşatır
 let last=0,hudT=0,clockT=0;
 function frame(ms){
@@ -1365,4 +1369,5 @@ if(!matchMedia('(pointer:coarse)').matches)document.body.classList.add('kb');
 $('nm').oninput=()=>{$('nerr').hidden=true};$('nm').onkeydown=e=>{if(e.key==='Enter'){$('nm').blur();$('go').click()}};
 $('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin')};
 requestAnimationFrame(frame);
+if(S.q==='oto')(async()=>{for(const q of[...new Set(STEP.map(e=>e[0]))]){if(q===Q){warm.set(q,Promise.resolve());continue}if(q>Q)continue;await warmQ(q);await new Promise(f=>setTimeout(f,300))}})();
 if(SRV)goServer(SRV.replace(/^http/,'ws')+'/canli');else{goRoom();goCloud()}
