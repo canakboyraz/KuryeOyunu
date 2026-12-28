@@ -46,7 +46,7 @@ Bilgisayar, yatay telefon ve dik telefonda dene. On dakika oyna: kare süresi ve
 3. Teslimat ve yakın geçişlerde sinema gibi kısa kamera anları yok
 4. Kaldırımda çöp kutusu, durak, masa gibi eşya az
 5. Motor sesi yapay
-6. Müzik yok
+6. Radyoda sunucu konuşması ve reklam arası yok
 7. Teslimatta kurye motordan inmiyor
 8. Semtler renk olarak birbirine yakın
 9. Yağmurda yolda ışık yansıması zayıf

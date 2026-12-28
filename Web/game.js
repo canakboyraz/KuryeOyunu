@@ -36,7 +36,7 @@ const edgeOK=(i,j,d)=>{const a=i+DIR[d][0],b=j+DIR[d][1];return nodeOK(i,j)&&nod
 /* ───────── Kayıt ───────── */
 const KEY='kapida-v1';
 const native=(k,v)=>{try{window.webkit?.messageHandlers?.[k]?.postMessage(v)}catch{}};   // iPhone uygulamasında kayıt ve titreşim
-const S={money:0,done:0,starSum:0,starN:0,up:{hiz:0,fren:0,canta:0,yer:0},color:'#e8402a',q:'oto',snd:true,day:1,today:0,food:80,bike:0,own:[0],gas:[.65,1,1,1,1],firm:null,pts:0,last:[],told:0,horn:'klasik',talk:true,name:'',at:0,pos:null,hour:null,jobs:[],tok:'',mute:[],chat:true,dc:0,dkey:null,ses:'',user:'',rev:0,dirty:false};
+const S={money:0,done:0,starSum:0,starN:0,up:{hiz:0,fren:0,canta:0,yer:0},color:'#e8402a',q:'oto',snd:true,day:1,today:0,food:80,bike:0,own:[0],gas:[.65,1,1,1,1],firm:null,pts:0,last:[],told:0,horn:'klasik',talk:true,rad:0,radOn:true,name:'',at:0,pos:null,hour:null,jobs:[],tok:'',mute:[],chat:true,dc:0,dkey:null,ses:'',user:'',rev:0,dirty:false};
 const DEF=JSON.parse(JSON.stringify(S));                       // ilk değerler: çıkışta ve gelen kaydı süzerken
 const LOCAL=['tok','ses','user','rev','dirty','at0','q'];      // yalnız bu cihazda kalanlar
 try{Object.assign(S,JSON.parse(window.__kapidaSave||localStorage.getItem(KEY)||'{}'))}catch{}
@@ -894,8 +894,29 @@ function speak(k,late=0){if(!playing||!S.talk)return;if(late)return void setTime
   const n=performance.now()/1000;if(n-talkS.t<(k===talkS.k?4.5:2.4))return;talkS.t=n;talkS.k=k;
   const x=NXT[k]||prep(k),[w,tx]=LINES[k][x.i],W=WHO[w],who=k==='araba'?'Şoför':k==='benzin'||k==='sarj'?'Pompacı':w==='ece'&&k==='yaya'?'Yaya':W[0]||S.name,e=$('say');prep(k);
   e.replaceChildren(Object.assign(document.createElement('b'),{textContent:who}),' '+tx);e.classList.add('on');clearTimeout(talkS.h);talkS.h=setTimeout(()=>e.classList.remove('on'),max(2600,(x.b?.duration||0)*1000+500));talkS.n++;
-  if(!S.snd)return;if(x.b&&ac){const q=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,o=talkS.src;if(o){o.g.gain.setTargetAtTime(0,t,.03);try{o.q.stop(t+.15)}catch{}}q.buffer=x.b;g.gain.value=1.6;q.connect(g).connect(mg);q.start();talkS.src={q,g};q.onended=()=>{if(talkS.src?.q===q)talkS.src=null};return}
+  if(!S.snd)return;if(x.b&&ac){const q=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,o=talkS.src;if(o){o.g.gain.setTargetAtTime(0,t,.03);try{o.q.stop(t+.15)}catch{}}q.buffer=x.b;g.gain.value=1.6;q.connect(g).connect(mg);q.start();talkS.src={q,g};radDuck(1);q.onended=()=>{if(talkS.src?.q===q){talkS.src=null;radDuck(0)}};return}
   if(syn&&trV.length)try{syn.cancel();const u=new SpeechSynthesisUtterance(tx);u.voice=trV[(w.length+k.length)%trV.length];u.lang='tr-TR';u.pitch=W[1];u.rate=W[2];u.volume=1;syn.speak(u)}catch{}}
+/* ───────── Radyo: muzik/ klasöründeki özgün şarkılar. Yayın saate bağlı: kanal değiştirip dönünce şarkı kaldığı yerden değil, yayının o anından sürer ───────── */
+const RAD=[['lofi','Sakin','Islak Kaldırım','Son Vapur',98.462,106.667],['gece','Gece','Neon Vardiya','Köprü Işıkları',73.846,83.478],['anadolu','Pikap','Bozkır Kasisi','Yokuş Yukarı',78.367,87.273],['funk','Funk','Kornaya Basma','Beş Yıldız',68.571,65.085],['oyun','Oyun Havası','Dokuz Sekiz Teslimat','Çantası Sallanır',68.571,71.111]],rad={tok:0,b:new Map(),src:null,g:null,i:0,st:''};
+const radCh=()=>RAD[S.rad=((S.rad|0)%RAD.length+RAD.length)%RAD.length],radPos=c=>{const T=c[4]+c[5],x=(Date.now()/1000+RAD.indexOf(c)*41)%T;return x<c[4]?[0,x]:[1,x-c[4]]};
+function radLoad(f){let b=rad.b.get(f);if(!b){b=fetch(`./muzik/${f}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,n)=>ac.decodeAudioData(a,y,n)));rad.b.set(f,b);b.catch(()=>rad.b.delete(f));for(const k of rad.b.keys()){if(rad.b.size<3)break;if(k!==f&&k!==rad.f)rad.b.delete(k)}}return b}
+function radStop(){const o=rad.src;rad.src=null;clearTimeout(rad.h);if(o){const n=ac.currentTime;o.g.gain.cancelScheduledValues(n);o.g.gain.setTargetAtTime(0,n,.05);try{o.q.stop(n+.3)}catch{}}}
+// kanal arası cızırtı
+function radHiss(){const n=ac.currentTime,L=.32,b=ac.createBuffer(1,ac.sampleRate*L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.5+.5*sin(i/ac.sampleRate*60));const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(900,n);f.frequency.exponentialRampToValueAtTime(3800,n+L);f.Q.value=1.2;g.gain.setValueAtTime(.22,n);g.gain.linearRampToValueAtTime(0,n+L);q.buffer=b;q.connect(f).connect(g).connect(rad.g);q.start()}
+async function radPlay(hiss){const k=++rad.tok;if(!ac)return radUI();radStop();if(!S.radOn||!S.snd||!playing){rad.st='';rad.b.clear();return radUI()}
+  if(!rad.g){rad.g=ac.createGain();rad.g.gain.value=.62;rad.g.connect(mg)}if(hiss)radHiss();const c=radCh();let[i]=radPos(c);rad.i=i;rad.st='ara';radUI();let b;
+  try{b=await radLoad(rad.f=c[0]+i)}catch{if(k===rad.tok){rad.st='yok';radUI();rad.h=setTimeout(()=>radPlay(),6000)}return}
+  if(k!==rad.tok)return;const[i2,off]=radPos(c);if(i2!==i)return radPlay();const n=ac.currentTime,q=ac.createBufferSource(),g=ac.createGain(),L=c[4+i]-off;q.buffer=b;q.connect(g).connect(rad.g);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+(off<1?.03:.5));q.start(n,off);rad.src={q,g};rad.st='cal';radUI();
+  rad.h=setTimeout(()=>{if(k!==rad.tok)return;radLoad(c[0]+(1-i)).catch(()=>{});rad.h=setTimeout(()=>k===rad.tok&&radPlay(),min(L,10)*1000+40)},max(0,L-10)*1000)}
+const radDuck=(on)=>{if(rad.g)rad.g.gain.setTargetAtTime(on?.2:.62,ac.currentTime,on?.05:.25)};
+function radUI(){const c=radCh(),on=S.radOn&&S.snd;$('rn').textContent=c[1];$('rt').textContent=!S.snd?'Ses kapalı':!S.radOn?'Radyo kapalı':rad.st==='yok'?'Sinyal yok':rad.st==='ara'?'Aranıyor…':c[2+rad.i];$('rad').classList.toggle('on',on);$('rpw').classList.toggle('on',on);$('rpw').setAttribute('aria-pressed',on);$('rad').setAttribute('aria-label','Radyo: '+(on?c[1]:'kapalı'));$('ro').textContent=S.radOn?'Açık':'Kapalı';$('ro').className=S.radOn?'on':''}
+let radT;const radShow=(o=true)=>{$('rp').hidden=!o;$('rad').setAttribute('aria-expanded',o);clearTimeout(radT);if(o)radT=setTimeout(()=>radShow(false),5000)};
+function radPow(){S.radOn=!(S.radOn&&S.snd);if(S.radOn&&!S.snd)$('snd').click();audio();save();radPlay(true);if(playing)radShow()}
+function radTune(d){S.rad=(S.rad|0)+d;radCh();S.radOn=true;if(!S.snd)$('snd').click();audio();save();radPlay(true);radShow()}
+$('rad').onclick=()=>radShow($('rp').hidden);$('rpw').onclick=radPow;$('rl_').onclick=()=>radTune(-1);$('rr_').onclick=()=>radTune(1);$('ro').onclick=radPow;
+// sekme arkaya geçince her ses susar, dönünce yayın o anki yerinden sürer
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){rad.tok++;radStop();setTimeout(()=>document.hidden&&ac.suspend(),350)}else{ac.resume();radPlay()}});
+addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()});
 // iPhone sesi yalnız dokunuşla açar: ilk başlatmada boş bir cümle
 const wakeVoice=()=>{if(syn&&S.snd&&!talkS.w){talkS.w=1;getV();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch{}}};
 
@@ -1012,7 +1033,7 @@ const sndUI=()=>{$('snd').textContent=S.snd?'Açık':'Kapalı';$('snd').classNam
 const chUI=()=>{$('cht').textContent=S.chat?'Açık':'Kapalı';$('cht').className=S.chat?'on':'';$('unm').hidden=!S.mute.length;$('unm').textContent=`Susturulanları aç (${S.mute.length})`;$('cbtn').hidden=!net.on||!S.chat};
 $('cht').onclick=()=>{S.chat=!S.chat;chUI();save()};$('unm').onclick=()=>{S.mute=[];chUI();save()};
 const tkUI=()=>{$('tk').textContent=S.talk?'Açık':'Kapalı';$('tk').className=S.talk?'on':''};tkUI();$('tk').onclick=()=>{S.talk=!S.talk;if(!S.talk)try{syn?.cancel();talkS.src?.q.stop()}catch{}else loadVO();tkUI();save()};
-$('snd').onclick=()=>{S.snd=!S.snd;if(mg)mg.gain.value=S.snd?.5:0;if(S.snd)loadVO();sndUI();save()};
+$('snd').onclick=()=>{S.snd=!S.snd;if(mg)mg.gain.value=S.snd?.5:0;if(S.snd)loadVO();sndUI();save();radPlay()};
 
 /* ───────── Harita ───────── */
 const MS=.5,mapC=document.createElement('canvas');{const pad=60;mapC.width=(lx1-lx0+pad*2)*MS;mapC.height=(lz1-lz0+pad*2)*MS;const x=mapC.getContext('2d');x.scale(MS,MS);x.translate(-lx0+pad,-lz0+pad);x.fillStyle='#8fc3cf';x.fillRect(-2000,-2000,4000,4000);x.fillStyle='#fffdf8';x.fillRect(lx0,lz0,sx0-lx0,lz1-lz0);x.fillRect(sx1,lz0,lx1-sx1,lz1-lz0);for(const j of BR)x.fillRect(sx0,Z(j)-8,sx1-sx0,16);for(const c of cells){x.fillStyle=c.type==='park'||c.type==='tower'||c.type==='wheel'?'#a9cc8a':c.type==='b'?(c.c<9&&c.r>=10?'#e6cdb0':'#ddd8cc'):'#cfc4b0';x.fillRect(X(c.c)+7,Z(c.r)+7,P-14,P-14)}mapC.pad=pad}
@@ -1035,7 +1056,7 @@ function drawBig(){const c=$('bm'),x=c.getContext('2d'),w=mapC.width/MS,h=mapC.h
 
 /* ───────── Kontroller ───────── */
 const KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'b'};
-addEventListener('keydown',e=>{if(!playing||e.target.matches?.('input'))return;if(e.code==='KeyT'&&!paused&&!$('cbtn').hidden){$('cbtn').click();$('ci').focus();e.preventDefault();return}if(KEYS[e.code]){inp[KEYS[e.code]]=1;e.preventDefault();document.body.classList.add('kb')}if(e.repeat)return;if(e.code==='KeyE'||e.code==='Enter'){if(offer&&!paused){accept();e.preventDefault()}}if(e.code==='KeyQ'&&offer)hideOffer(8);if(e.code==='KeyH')horn();if(!paused&&e.code==='KeyF')goTo('gas');if(!paused&&e.code==='KeyG')goTo('food');if(e.code==='KeyM')$('big').hidden?!paused&&$('mini').click():$('big').querySelector('.close').click();if(e.code==='Tab'&&jobs.length>1){sel=(sel+1)%jobs.length;rtT=0;e.preventDefault()}});
+addEventListener('keydown',e=>{if(!playing||e.target.matches?.('input'))return;if(e.code==='KeyT'&&!paused&&!$('cbtn').hidden){$('cbtn').click();$('ci').focus();e.preventDefault();return}if(KEYS[e.code]){inp[KEYS[e.code]]=1;e.preventDefault();document.body.classList.add('kb')}if(e.repeat)return;if(e.code==='KeyE'||e.code==='Enter'){if(offer&&!paused){accept();e.preventDefault()}}if(e.code==='KeyQ'&&offer)hideOffer(8);if(e.code==='KeyH')horn();if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey)radPow();if(e.code==='KeyX')radTune(1);if(e.code==='KeyZ')radTune(-1);if(!paused&&e.code==='KeyF')goTo('gas');if(!paused&&e.code==='KeyG')goTo('food');if(e.code==='KeyM')$('big').hidden?!paused&&$('mini').click():$('big').querySelector('.close').click();if(e.code==='Tab'&&jobs.length>1){sel=(sel+1)%jobs.length;rtT=0;e.preventDefault()}});
 addEventListener('keyup',e=>{if(KEYS[e.code])inp[KEYS[e.code]]=0});addEventListener('blur',()=>{inp.g=inp.b=inp.l=inp.r=0});
 addEventListener('touchstart',()=>document.body.classList.remove('kb'),{passive:true});addEventListener('contextmenu',e=>e.preventDefault());
 // Safari'de çift dokunma ve iki parmak yakınlaştırmayı kapatır (direksiyon + gaz iki parmak sayılıyordu)
@@ -1374,7 +1395,7 @@ draw();
 /* ───────── Hesap: giriş ve cihazlar arası kayıt ─────────
    Yalnız kendi sunucunda (server/hesap.js). Sunucudaki kaydın sıra numarası rev; iki cihaz ayrı ilerlediyse oyuncuya sorulur. */
 const SRV=(window.KAPIDA_SERVER||'').replace(/\/$/,'');
-const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{acct,push,pull,speak,gov,govern,NXT,LINES,bonusTick,bonusWins,talkS});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
+const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{acct,push,pull,speak,gov,govern,NXT,LINES,bonusTick,bonusWins,talkS,rad,RAD,radTune,radPow});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
 const packed=()=>{const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o};
 async function call(path,method='POST',body,tok=S.ses){try{const r=await fetch(SRV+'/api/'+path,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(tok?{authorization:'Bearer '+tok}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});return{hata:'',...(await r.json().catch(()=>({}))),st:r.status,ok:r.ok}}catch{return{st:0,ok:false,hata:'Sunucuya ulaşılamadı. İnternetini kontrol et'}}}
 function applySave(d,rev){for(const k in DEF)if(!LOCAL.includes(k)){const v=d?.[k],q=DEF[k];S[k]=v!==undefined&&(q===null||v===null||typeof v===typeof q&&Array.isArray(v)===Array.isArray(q))?JSON.parse(JSON.stringify(v)):JSON.parse(JSON.stringify(q))}
@@ -1415,10 +1436,10 @@ $('af').onsubmit=async e=>{e.preventDefault();const m=accM,ad=$('au').value.trim
   if(r.kod&&!mailOn){$('akt').textContent=r.kod;$('akc').textContent='Kopyala';accUI('kod')}else if(!acct.pend){$('acc').hidden=true;paused=false;toast(m==='kayit'?'Kayıt oldun, '+(S.name||ad):'Hoş geldin '+(S.name||ad),m==='kayit'?'İlerlemen artık hesabında saklanıyor':'Kaydın hesabınla eşitleniyor')}push();if(!S.name&&!playing)$('nm').value=cleanName(ad)};
 function startUI(){$('nm').value=S.name;$('go').textContent=S.done||S.pos?'Devam et':'Vardiyaya başla';$('sinfo').textContent=S.done||S.pos?`${tl(S.money)}, ${S.done} teslimat, ${fm().n} kuryesi`:''}
 S.at0=S.at;startUI();accBtn();if(S.ses&&SRV){$('go').textContent='Kaydın alınıyor…';await Promise.race([pull(),new Promise(f=>setTimeout(f,4000))]);startUI()}$('go').disabled=false;
-$('keys').textContent=matchMedia('(pointer:coarse)').matches?'Sol daire yön, sağdaki pedallar gaz ve fren. İşaretin içinde yavaşla.':'Yön: ok tuşları veya WASD. E kabul, Q geç, T sohbet, M harita, F benzin, G yemek, H korna.';
+$('keys').textContent=matchMedia('(pointer:coarse)').matches?'Sol daire yön, sağdaki pedallar gaz ve fren. İşaretin içinde yavaşla.':'Yön: ok tuşları veya WASD. E kabul, Q geç, T sohbet, M harita, F benzin, G yemek, H korna, R radyo, Z ve X kanal.';
 if(!matchMedia('(pointer:coarse)').matches)document.body.classList.add('kb');
 $('nm').oninput=()=>{$('nerr').hidden=true};$('nm').onkeydown=e=>{if(e.key==='Enter'){$('nm').blur();$('go').click()}};
-$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin'),speak('basla',2600)};
+$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;radPlay();save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin'),speak('basla',2600)};
 requestAnimationFrame(frame);
 if(S.q==='oto')(async()=>{for(const q of[...new Set(STEP.map(e=>e[0]))]){if(q===Q){warm.set(q,Promise.resolve());continue}if(q>Q)continue;await warmQ(q);await new Promise(f=>setTimeout(f,300))}})();
 if(SRV)goServer(SRV.replace(/^http/,'ws')+'/canli');else{goRoom();goCloud()}
