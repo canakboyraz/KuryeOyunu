@@ -24,13 +24,13 @@ Kullanıcı adı, şifre ve kurtarma kodu. E-posta gönderilmediği için kodu k
 
 ### iPhone uygulamasını aynı hesaba bağlama
 
-`Web/index.html` içindeki `window.KAPIDA_SERVER` satırında iki tek tırnağın arasına sitenin adresini yaz ve uygulamayı yeniden derle.
+Uygulama `https://kapida.canakboyraz.workers.dev` adresine bağlanır. Adres değişirse `Web/index.html` içindeki `window.KAPIDA_SERVER` satırını güncelle ve uygulamayı yeniden derle.
 
 ## iPhone uygulaması (Codemagic + TestFlight)
 
 Düzen Bağlantı Tutucu ile aynı, Mac gerekmez.
 
-1. **Site adresi:** `Web/index.html` içindeki `window.KAPIDA_SERVER` satırına yayındaki site adresi yazılmış olmalı.
+1. **Site adresi:** `Web/index.html` içindeki `window.KAPIDA_SERVER` satırında yayındaki site adresi yazılı (`https://kapida.canakboyraz.workers.dev`).
 2. **Bundle ID:** developer.apple.com → Identifiers → + → App IDs → App → `com.canakboyraz.kapida`. Ek yetenek gerekmez.
 3. **Uygulama kaydı:** App Store Connect → Uygulamalar → + → Yeni Uygulama → iOS, birincil dil Türkçe, bu Bundle ID. "Kapıda" adı alınmışsa "Kapıda: Şehir Kuryesi" dene.
 4. **Profil:** developer.apple.com → Profiles → + → App Store Connect → bu Bundle ID → mevcut Distribution sertifikası. Sonra Codemagic → Team settings → Code signing identities → iOS provisioning profiles → Fetch profiles. Referans adı: `kapida_appstore`.

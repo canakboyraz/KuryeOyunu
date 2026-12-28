@@ -231,8 +231,8 @@ body.kb #speed{left:auto;right:28px;transform:none}
 <div id="big" class="modal" hidden><div class="card"><h2>Şehir haritası</h2><p>Sarı: paket al. Turkuaz: teslim et. Mercan: sokak görevi. B benzin, Y yemek, M motor galerisi.</p><canvas id="bm" width="900" height="740"></canvas><button class="close">Kapat</button></div></div>
 
 <script>
-// Web'de sunucu, sayfanın kendi adresidir. iPhone uygulaması için yayındaki adresini tırnak içine yaz, örnek: 'https://kapida.HESABIN.workers.dev'
-window.KAPIDA_SERVER=location.protocol.startsWith('http')?location.origin:''
+// Web'de sunucu, sayfanın kendi adresidir. iPhone uygulaması yayındaki siteye bağlanır; adres değişirse buradan güncelle.
+window.KAPIDA_SERVER=location.protocol.startsWith('http')?location.origin:'https://kapida.canakboyraz.workers.dev'
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script>addEventListener('error',e=>{const g=document.getElementById('go');if(g.disabled)g.textContent='Oyun açılamadı: sayfayı yenile'})</script>
