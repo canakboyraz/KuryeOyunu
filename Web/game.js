@@ -1378,6 +1378,7 @@ const game=window.game={S,pl,inp,cars,step(dt=1/60,n=1){for(let i=0;i<n;i++){clo
    sırayla kullanınca beklemez (tümleşik kartta 40 → 60 kare) */
 /* Ekran kartı bağlantısı koparsa (sürücü yenilenmesi, bellek, uyku) oyun durur, kaydeder, kart dönünce ışığı yeniden kurup daha hafif ayarla sürer */
 const gpu={lost:false,n:0,h:0};
+if(!$('gpu')){const d=document.createElement('div');d.id='gpu';d.hidden=true;d.style.cssText='position:fixed;inset:0;z-index:40;background:#22282f;color:#fff;padding:30vh 24px;text-align:center';d.innerHTML='<b id="gput"></b><p><button id="gpub" hidden>Yeniden aç</button></p>';document.body.append(d)}   // sayfa önbellekten eski gelirse
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu.lost=true;gpu.n++;inp.g=inp.b=inp.l=inp.r=0;$('gpu').hidden=false;$('gpub').hidden=true;$('gput').textContent='Görüntü yenileniyor…';if(playing)save();
   try{localStorage.setItem('kapida-hiz8',min(STEP.length-1,gov.i+1));localStorage.setItem('kapida-kart',JSON.stringify({n:gpu.n,t:Date.now(),q:Q,rs:RS,g:GPUN}))}catch{}
   clearTimeout(gpu.h);gpu.h=setTimeout(()=>{if(gpu.lost){$('gput').textContent='Ekran kartı yanıt vermiyor. İlerlemen kayıtlı.';$('gpub').hidden=false}},5000)});
