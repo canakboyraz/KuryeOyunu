@@ -112,7 +112,7 @@ const H = {'access-control-allow-origin': '*', 'access-control-allow-headers': '
 const LET = {ekle: ['Kapıda e-posta doğrulama', 'E-postanı Kapıda hesabına eklemek için kodun'], sifre: ['Kapıda şifre yenileme', 'Kapıda şifreni yenilemek için kodun']};
 export async function api(req, {get, limit, mail, later = p => p}) {
   const post = m => mail.send(m.to, `${m.kod}: ${LET[m.tur][0]}`, `${LET[m.tur][1]}: ${m.kod}\n\nKod 15 dakika geçerli. Kimseyle paylaşma.\nBunu sen istemediysen bu e-postayı yok say, hesabında bir şey değişmez.`);
-  const quota = () => limit('*', 'gun', 90, 864e5);                        // gönderim servisinin günlük sınırı 100
+  const quota = () => limit('*', 'gun', 40, 864e5);                        // Resend hesabının günde 100 hakkı SiparişGeldi ile ortak
   if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: H});
   const out = ({code, ...b}) => Response.json(b, {status: code, headers: H});
   const path = new URL(req.url).pathname.slice(5), ip = req.headers.get('cf-connecting-ip') ?? 'yerel';

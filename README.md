@@ -26,9 +26,9 @@ Kullanıcı adı, şifre ve kurtarma kodu. E-posta isteğe bağlıdır; ekleyen,
 
 Worker → Settings → Variables and Secrets altına ikisi de eklenince özellik kendiliğinden açılır, biri yoksa oyunda görünmez.
 
-1. resend.com'da hesap aç, kendi alan adını ekle ve verdiği DNS kayıtlarını alan adının yönetim paneline gir.
+1. Resend hesabında siparisgeldi.net onaylı, ek DNS kaydı gerekmez. Günlük 100 e-posta hakkı ortak; oyun günde en çok 40 kod gönderir.
 2. `RESEND_KEY`: Resend → API Keys, yalnız gönderim yetkili anahtar. Türü **Secret**.
-3. `MAIL_FROM`: örnek `Kapıda <kod@oyun.alanadin.com>`. Türü **Secret** seç; düz metin değişkenleri sonraki yayında silinir.
+3. `MAIL_FROM`: örnek `Kapıda <kapida@siparisgeldi.net>`. Türü **Secret** seç; düz metin değişkenleri sonraki yayında silinir.
 
 ### iPhone uygulamasını aynı hesaba bağlama
 
