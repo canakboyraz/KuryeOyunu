@@ -1,4 +1,4 @@
-// Hesap: kullanıcı adı + şifre + kurtarma kodu. E-posta istemez. Her kullanıcının verisi kendi Durable Object'inde durur.
+// Hesap: kullanıcı adı + şifre + kurtarma kodu, isteğe bağlı doğrulanmış e-posta. Her kullanıcının verisi kendi Durable Object'inde durur.
 // Şifre ve kodlar geri çevrilemez biçimde saklanır; oturum anahtarının da yalnız özeti tutulur.
 const enc = new TextEncoder(), DAY = 864e5, MAXS = 60000;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -23,6 +23,9 @@ export function passError(p, user) {
   if (p.length > 200) return 'Şifre çok uzun';
   return WEAK.has(p.toLowerCase()) || p.toLowerCase() === user ? 'Bu şifre çok kolay tahmin edilir' : null;
 }
+export const mailKey = m => { const t = String(m ?? '').trim().toLowerCase(); return t.length <= 120 && /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(t) ? t : null };
+const mask = m => m ? m[0] + '***' + m.slice(m.indexOf('@')) : '';
+const digits = () => { for (;;) { const n = crypto.getRandomValues(new Uint32Array(1))[0]; if (n < 4294e6) return String(n % 1e6).padStart(6, '0') } };
 const okSave = s => s && typeof s === 'object' && !Array.isArray(s) && JSON.stringify(s).length <= MAXS;
 const err = (code, hata) => ({code, hata});
 
@@ -52,18 +55,44 @@ export class Account {
       const salt = rnd(16), code = newCode(); const [p, r] = [await stretch(pass, salt), await stretch(flatCode(code), salt)];
       await this.s.put('acc', {salt, pass: p, rec: r, at: Date.now()});
       const rev = okSave(save) ? 1 : 0; if (rev) await this.s.put('save', {rev, save});
-      return {code: 200, tok: await this.open(user), kod: code, rev};
+      return {code: 200, tok: await this.open(user), kod: code, rev, posta: ''};
     } finally { this.busy = false }
   }
   async login(user, pass) { const e = await this.check('pass', pass); if (e) return e; return {code: 200, tok: await this.open(user), ...(await this.load())} }
   async recover(user, code, pass) {
     const w = passError(pass, user); if (w) return err(400, w);
     const e = await this.check('rec', flatCode(code)); if (e) return e;
-    const salt = rnd(16), nc = newCode(), a = await this.s.get('acc');
+    return this.renew(user, pass);
+  }
+  async renew(user, pass) {                                                // yeni şifre + yeni kurtarma kodu
+    const salt = rnd(16), nc = newCode(), a = await this.s.get('acc'); await this.s.put('yanlis', {n: 0, until: 0}); await this.s.put('ekod', null);
     await this.s.put('acc', {...a, salt, pass: await stretch(pass, salt), rec: await stretch(flatCode(nc), salt)}); await this.s.put('ses', []);     // eski oturumların hepsi kapanır
     return {code: 200, tok: await this.open(user), kod: nc, ...(await this.load())};
   }
-  async load() { const s = await this.s.get('save'); return {rev: s?.rev ?? 0, save: s?.save ?? null} }
+  /* E-posta kodu: 6 hane, 15 dakika, 5 deneme. Gönderim: dakikada 1, günde 6. */
+  async mint(tur, mail) {
+    const n = Date.now(), l = ((await this.s.get('gonder')) ?? []).filter(t => n - t < DAY); if (l.length >= 6 || n - (l.at(-1) ?? 0) < 60000) return null;
+    const kod = digits(), tuz = rnd(16); l.push(n); await this.s.put('gonder', l); await this.s.put('ekod', {tur, mail, tuz, h: await sha(tuz + kod), until: n + 9e5, n: 0}); return {to: mail, kod, tur};
+  }
+  async match(tur, kod) {                                                  // kod tek kullanımlık
+    const e = await this.s.get('ekod'); if (!e || e.tur !== tur || Date.now() > e.until || e.n >= 5) return null;
+    await this.s.put('ekod', {...e, n: e.n + 1}); if (!same(await sha(e.tuz + String(kod ?? '').replace(/\D/g, '')), e.h)) return null;
+    await this.s.put('ekod', null); return e;
+  }
+  async addMail(tok, pass, mail) {
+    if (!await this.who(tok)) return err(401, 'Oturum kapanmış, yeniden gir'); const e = await this.check('pass', pass); if (e) return {...e, code: e.code === 401 ? 403 : e.code, hata: e.code === 401 ? 'Şifre yanlış' : e.hata};
+    const m = await this.mint('ekle', mail); return m ? {code: 200, m} : err(429, 'Kod az önce gönderildi ya da günlük sınır doldu. Bir dakika sonra dene');
+  }
+  async okMail(tok, kod) {
+    if (!await this.who(tok)) return err(401, 'Oturum kapanmış, yeniden gir'); const e = await this.match('ekle', kod); if (!e) return err(400, 'Kod yanlış ya da süresi dolmuş');
+    await this.s.put('acc', {...await this.s.get('acc'), mail: e.mail}); return {code: 200, posta: mask(e.mail)};
+  }
+  async forgot() { const a = await this.s.get('acc'); return a?.mail ? await this.mint('sifre', a.mail) : null }
+  async reset(user, kod, pass) {
+    const w = passError(pass, user); if (w) return err(400, w); const e = await this.match('sifre', kod), a = await this.s.get('acc');
+    return e && a && e.mail === a.mail ? this.renew(user, pass) : err(400, 'Kod yanlış ya da süresi dolmuş');
+  }
+  async load() { const s = await this.s.get('save'); return {rev: s?.rev ?? 0, save: s?.save ?? null, posta: mask((await this.s.get('acc'))?.mail)} }
   async read(tok) { return await this.who(tok) ? {code: 200, ...(await this.load())} : err(401, 'Oturum kapanmış, yeniden gir') }
   async write(tok, save, rev) {
     if (!await this.who(tok)) return err(401, 'Oturum kapanmış, yeniden gir'); if (!okSave(save)) return err(400, 'Kayıt okunamadı');
@@ -79,20 +108,39 @@ export class Limiter { constructor() { this.m = new Map() } hit(k, max, ms) { co
 
 /* /api/... yönlendirme. get(ad) → o kullanıcının Account'u, limit(ip, tür, üst, ms) → izin var mı */
 const H = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT', 'access-control-max-age': '86400', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'};
-export async function api(req, {get, limit}) {
+/* mail: {on, send(to, konu, metin)} ya da yok; later: yanıttan sonra yapılacak iş */
+const LET = {ekle: ['Kapıda e-posta doğrulama', 'E-postanı Kapıda hesabına eklemek için kodun'], sifre: ['Kapıda şifre yenileme', 'Kapıda şifreni yenilemek için kodun']};
+export async function api(req, {get, limit, mail, later = p => p}) {
+  const post = m => mail.send(m.to, `${m.kod}: ${LET[m.tur][0]}`, `${LET[m.tur][1]}: ${m.kod}\n\nKod 15 dakika geçerli. Kimseyle paylaşma.\nBunu sen istemediysen bu e-postayı yok say, hesabında bir şey değişmez.`);
+  const quota = () => limit('*', 'gun', 90, 864e5);                        // gönderim servisinin günlük sınırı 100
   if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: H});
   const out = ({code, ...b}) => Response.json(b, {status: code, headers: H});
   const path = new URL(req.url).pathname.slice(5), ip = req.headers.get('cf-connecting-ip') ?? 'yerel';
   let b = {}; if (req.method !== 'GET') { const t = await req.text(); if (t.length > MAXS + 2000) return out(err(413, 'Kayıt çok büyük')); try { b = JSON.parse(t || '{}') } catch { return out(err(400, 'İstek okunamadı')) } if (!b || typeof b !== 'object') b = {} }
-  if (path === 'oyun' || path === 'cikis' || path === 'sil') {            // oturum isteyenler; çerez yok, anahtar başlıkta
+  if (path === 'durum') return out({code: 200, posta: !!mail});
+  if (['posta', 'dogrula', 'unuttum', 'yenile'].includes(path) && !mail) return out(err(503, 'E-posta gönderimi şu an kapalı'));
+  if (['oyun', 'cikis', 'sil', 'posta', 'dogrula'].includes(path)) {            // oturum isteyenler; çerez yok, anahtar başlıkta
     const m = /^Bearer ([a-z0-9_.]{3,16})\.([0-9a-f]{64})$/.exec(req.headers.get('authorization') ?? ''), u = m && userKey(m[1]); if (!u) return out(err(401, 'Oturum kapanmış, yeniden gir'));
     if (path === 'oyun' && req.method === 'GET') return out(await get(u).read(m[2]));
     if (path === 'oyun' && req.method === 'PUT') return out(await get(u).write(m[2], b.save, b.rev));
+    if (req.method === 'POST' && path === 'dogrula') return out(await get(u).okMail(m[2], b.kod));
+    if (req.method === 'POST' && path === 'posta') {
+      const to = mailKey(b.eposta); if (!to) return out(err(400, 'E-posta adresi hatalı görünüyor'));
+      if (!await limit(ip, 'p', 6, 36e5)) return out(err(429, 'Bu bağlantıdan çok kod istendi, bir saat sonra dene'));
+      const {m: x, ...r} = await get(u).addMail(m[2], b.sifre, to); if (!x) return out(r);
+      if (!await quota()) return out(err(503, 'Bugünkü e-posta sınırı doldu, yarın dene'));
+      return out(await post(x) ? r : err(502, 'E-posta gönderilemedi, biraz sonra dene'));
+    }
     if (req.method === 'POST') return out(path === 'cikis' ? await get(u).logout(m[2]) : await get(u).remove(m[2], b.sifre));
     return out(err(405, 'Olmaz'));
   }
-  if (req.method !== 'POST' || !['kayit', 'giris', 'kurtar'].includes(path)) return out(err(404, 'Yok'));
+  if (req.method !== 'POST' || !['kayit', 'giris', 'kurtar', 'unuttum', 'yenile'].includes(path)) return out(err(404, 'Yok'));
   if (!await limit(ip, path === 'kayit' ? 'k' : 'g', path === 'kayit' ? 8 : 40, path === 'kayit' ? 36e5 : 6e5)) return out(err(429, 'Bu bağlantıdan çok deneme yapıldı, biraz sonra dene'));
   const u = userKey(b.ad); if (!u) return out(err(400, 'Kullanıcı adı 3-16 karakter: küçük harf, rakam, nokta, alt çizgi. Türkçe harf olmasın'));
+  if (path === 'unuttum') {                                                // hesabın ya da e-postanın varlığını belli etmez
+    if (!await limit(ip, 'p', 6, 36e5)) return out(err(429, 'Bu bağlantıdan çok kod istendi, bir saat sonra dene'));
+    later((async () => { const m = await get(u).forgot(); if (m && await quota()) await post(m) })().catch(() => {})); return out({code: 200});
+  }
+  if (path === 'yenile') return out(await get(u).reset(u, b.kod, b.sifre));
   return out(path === 'kayit' ? await get(u).signup(u, b.sifre, b.save) : path === 'giris' ? await get(u).login(u, b.sifre) : await get(u).recover(u, b.kod, b.sifre));
 }

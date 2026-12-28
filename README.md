@@ -20,7 +20,15 @@ Hepsi tek seferde yayınlanır, bilgisayarın açık kalması gerekmez.
 
 ### Hesaplar
 
-Kullanıcı adı, şifre ve kurtarma kodu. E-posta gönderilmediği için kodu kaybeden şifresini sıfırlayamaz. Şifreler geri çevrilemez biçimde (PBKDF2, 600.000 tur) saklanır. Oyuncu hesabını garajdan silebilir.
+Kullanıcı adı, şifre ve kurtarma kodu. E-posta isteğe bağlıdır; ekleyen, şifresini gelen kodla yeniler. Şifreler geri çevrilemez biçimde (PBKDF2, 600.000 tur) saklanır. Oyuncu hesabını garajdan silebilir.
+
+### Şifre yenileme e-postası (Resend)
+
+Worker → Settings → Variables and Secrets altına ikisi de eklenince özellik kendiliğinden açılır, biri yoksa oyunda görünmez.
+
+1. resend.com'da hesap aç, kendi alan adını ekle ve verdiği DNS kayıtlarını alan adının yönetim paneline gir.
+2. `RESEND_KEY`: Resend → API Keys, yalnız gönderim yetkili anahtar. Türü **Secret**.
+3. `MAIL_FROM`: örnek `Kapıda <kod@oyun.alanadin.com>`. Türü **Secret** seç; düz metin değişkenleri sonraki yayında silinir.
 
 ### iPhone uygulamasını aynı hesaba bağlama
 
