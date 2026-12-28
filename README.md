@@ -20,7 +20,7 @@ Hepsi tek seferde yayınlanır, bilgisayarın açık kalması gerekmez.
 
 ### Hesaplar
 
-Kullanıcı adı, şifre ve kurtarma kodu. E-posta isteğe bağlıdır; ekleyen, şifresini gelen kodla yeniler. Şifreler geri çevrilemez biçimde (PBKDF2, 600.000 tur) saklanır. Oyuncu hesabını garajdan silebilir.
+Kullanıcı adı, e-posta ve şifre. Kayıtta doğrulama kodu istenmez; şifre yenileme ve e-posta değiştirme koda bağlıdır. E-posta gönderimi kapalıyken e-posta yerine kurtarma kodu kullanılır. Şifreler geri çevrilemez biçimde (PBKDF2, 600.000 tur) saklanır. Oyuncu hesabını garajdan silebilir.
 
 ### Şifre yenileme e-postası (Resend)
 

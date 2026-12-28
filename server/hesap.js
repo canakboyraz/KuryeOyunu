@@ -1,4 +1,4 @@
-// Hesap: kullanıcı adı + şifre + kurtarma kodu, isteğe bağlı doğrulanmış e-posta. Her kullanıcının verisi kendi Durable Object'inde durur.
+// Hesap: kullanıcı adı + şifre + kurtarma kodu, e-posta (kayıtta doğrulama istenmez, sonradan değiştirmek kod ister). Her kullanıcının verisi kendi Durable Object'inde durur.
 // Şifre ve kodlar geri çevrilemez biçimde saklanır; oturum anahtarının da yalnız özeti tutulur.
 const enc = new TextEncoder(), DAY = 864e5, MAXS = 60000;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -47,15 +47,15 @@ export class Account {
     if (a) { const n = w.n + 1; await this.s.put('yanlis', {n, until: n >= 5 ? Date.now() + Math.min(900, 30 * 2 ** (n - 5)) * 1000 : 0}) }
     return err(401, field === 'pass' ? 'Kullanıcı adı ya da şifre yanlış' : 'Kullanıcı adı ya da kurtarma kodu yanlış');
   }
-  async signup(user, pass, save) {
+  async signup(user, pass, save, mail) {
     const e = passError(pass, user); if (e) return err(400, e);
     if (await this.s.get('acc') || this.busy) return err(409, 'Bu kullanıcı adı alınmış');
     this.busy = true;
     try {
       const salt = rnd(16), code = newCode(); const [p, r] = [await stretch(pass, salt), await stretch(flatCode(code), salt)];
-      await this.s.put('acc', {salt, pass: p, rec: r, at: Date.now()});
+      await this.s.put('acc', {salt, pass: p, rec: r, at: Date.now(), ...(mail ? {mail} : {})});
       const rev = okSave(save) ? 1 : 0; if (rev) await this.s.put('save', {rev, save});
-      return {code: 200, tok: await this.open(user), kod: code, rev, posta: ''};
+      return {code: 200, tok: await this.open(user), kod: code, rev, posta: mask(mail)};
     } finally { this.busy = false }
   }
   async login(user, pass) { const e = await this.check('pass', pass); if (e) return e; return {code: 200, tok: await this.open(user), ...(await this.load())} }
@@ -141,6 +141,7 @@ export async function api(req, {get, limit, mail, later = p => p}) {
     if (!await limit(ip, 'p', 6, 36e5)) return out(err(429, 'Bu bağlantıdan çok kod istendi, bir saat sonra dene'));
     later((async () => { const m = await get(u).forgot(); if (m && await quota()) await post(m) })().catch(() => {})); return out({code: 200});
   }
+  const to = path === 'kayit' && mail ? mailKey(b.eposta) : undefined; if (to === null) return out(err(400, 'E-posta adresi hatalı görünüyor'));
   if (path === 'yenile') return out(await get(u).reset(u, b.kod, b.sifre));
-  return out(path === 'kayit' ? await get(u).signup(u, b.sifre, b.save) : path === 'giris' ? await get(u).login(u, b.sifre) : await get(u).recover(u, b.kod, b.sifre));
+  return out(path === 'kayit' ? await get(u).signup(u, b.sifre, b.save, to) : path === 'giris' ? await get(u).login(u, b.sifre) : await get(u).recover(u, b.kod, b.sifre));
 }

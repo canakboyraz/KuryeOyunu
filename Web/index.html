@@ -36,7 +36,7 @@ h1,h2,h3,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;l
 #go:disabled{background:#0007}
 #nw{max-width:340px;margin:0 0 10px}#nw label{display:block;font-weight:700;margin:0 0 5px;text-shadow:0 1px 8px #000a}
 #nm{width:100%;height:54px;border:0;border-radius:10px;padding:0 16px;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:var(--kagit);-webkit-user-select:text;user-select:text;touch-action:manipulation}#nm:focus{outline:3px solid var(--sari)}
-#acb{color:#fff;font-size:18px;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:40px;margin-top:4px;text-shadow:0 1px 8px #000a;display:block}
+#acbs{display:flex;flex-wrap:wrap;gap:0 22px}#acb[hidden],#acb2[hidden]{display:none}#acb,#acb2{color:#fff;font-size:18px;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:40px;margin-top:4px;text-shadow:0 1px 8px #000a;display:block}
 #nerr{display:block;margin-top:6px;font-weight:700;color:#ffd9d2}#sinfo,#nets{font-size:15px;font-weight:600;margin:10px 0 0}#nets+#keys{margin-top:6px}#sinfo:empty{display:none}#nets::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3fd0a0;margin-right:7px}
 #giz{margin:8px 0 0;font-size:14px}#giz a{color:#fff}
 #keys{font-size:14px;margin:14px 0 0;opacity:.9}
@@ -48,7 +48,7 @@ h1,h2,h3,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;l
 <p>Paketi al, trafikten sıyrıl, süre dolmadan kapıya bırak. Boğazın iki yakası senin bölgen.</p>
 <div id="nw"><label for="nm">Kurye adın</label><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Adını yaz"><span id="nerr" hidden role="alert">En az 2 harf yaz</span></div>
 <button id="go" disabled>Şehir kuruluyor…</button>
-<button id="acb" hidden></button><p id="sinfo"></p><p id="nets">Tek kişilik</p><p id="keys"></p><p id="giz"><a href="gizlilik.html">Gizlilik</a></p>
+<div id="acbs"><button id="acb" hidden></button><button id="acb2" hidden>Giriş yap</button></div><p id="sinfo"></p><p id="nets">Tek kişilik</p><p id="keys"></p><p id="giz"><a href="gizlilik.html">Gizlilik</a></p>
 </div></section>
 
 <style>
@@ -203,12 +203,12 @@ body.kb #speed{left:auto;right:28px;transform:none}
 #big canvas{width:100%;display:block;border-radius:8px}
 </style>
 <div id="talk" class="modal" hidden><div class="card"><h2></h2><p></p><div id="tlv" class="lv"></div><div class="two"><button class="no" id="tno">Şimdi değil</button><button class="yes" id="tyes">Görevi al</button></div></div></div>
-<div id="shop" class="modal" hidden><div class="card"><h2>Garaj</h2><p id="wal"></p><div class="up"><div><b id="goal"></b><span>Para biriktir, galeriden al</span></div><button id="gogal">Rota çiz</button><div class="bar"><i id="goalb"></i></div></div>
+<div id="shop" class="modal" hidden><div class="card"><h2>Garaj</h2><p id="wal"></p>
+<div class="up" id="acrow" hidden><div><b>Hesap</b><span id="acs"></span></div><button id="acg"></button></div><div class="up"><div><b id="goal"></b><span>Para biriktir, galeriden al</span></div><button id="gogal">Rota çiz</button><div class="bar"><i id="goalb"></i></div></div>
 <div class="up" id="mine"><b>Motorların</b><div id="ml"></div></div><div id="ups"></div>
 <div class="up"><b>Motor rengi</b><div id="sw"></div></div>
 <div class="up" id="hrow"><div><b>Korna sesi</b><span id="hn"></span></div><div id="hl"></div></div>
 <div class="up"><b>Grafik</b><div id="ql"></div></div>
-<div class="up" id="acrow" hidden><div><b>Hesap</b><span id="acs"></span></div><button id="acg"></button></div>
 <div class="up"><b>Sohbet</b><div class="seg"><button id="cht">Açık</button></div><button id="unm" hidden></button></div>
 <div class="up"><b>Ses</b><div class="seg"><button id="snd">Açık</button></div></div>
 <button class="close">Yola dön</button></div></div>
@@ -220,7 +220,7 @@ body.kb #speed{left:auto;right:28px;transform:none}
 <label id="ael"><span>E-posta</span><input id="ae" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120"></label>
 <label id="akl"><span>Kurtarma kodu</span><input id="ak" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
 <label id="asl"><span>Şifre</span><input id="as" name="password" type="password" maxlength="200"></label><div id="aerr" role="alert"></div><button class="yes" id="ago"></button></form>
-<div id="aln"><button id="ln1">Hesap aç</button><button id="ln2">Hesabım var, giriş yap</button><button id="ln3">Şifremi unuttum</button><button id="ln4">Kurtarma kodum var</button><button id="ln5">Kodu yeniden gönder</button></div>
+<div id="aln"><button id="ln1">Kayıt ol</button><button id="ln2">Hesabım var, giriş yap</button><button id="ln3">Şifremi unuttum</button><button id="ln5">Kodu yeniden gönder</button></div>
 <div id="akod"><output id="akt"></output><div class="two"><button class="no" id="akc">Kopyala</button><button class="yes" id="ako">Kaydettim</button></div></div>
 <div id="asec"></div><div id="ahes"><button class="no" id="apos">E-posta ekle</button><button class="no" id="acik">Çıkış yap</button><button class="no" id="asil">Hesabı sil</button></div>
 <button class="close" id="acl">Kapat</button></div></div>
