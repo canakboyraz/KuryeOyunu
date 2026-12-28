@@ -199,10 +199,10 @@ function prof(pts,w,bev=.08){  // yandan profil → araba gövdesi (ileri = +z)
   g.rotateY(-PI/2);g.translate(w/2-bev,0,0);return g;
 }
 // Örneklenmiş nesneleri bölge bölge gruplar, böylece görünmeyen bölgeler çizilmez
-const smallB=[],NEAR=LITE?0:75,PADB=LITE?70:100,shOnly=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-class Batch{constructor(geo,mat,{size=140,far=0,lo=null,shadow=true,receive=true}={}){if(LITE){size=size>=700?350:size>=350?175:100;far*=.62}Object.assign(this,{geo,mat,size,far,lo,shadow,receive,m:new Map()})}
+const smallB=[],NEAR=LITE?0:75,PADB=LITE?90:100;
+class Batch{constructor(geo,mat,{size=140,far=0,lo=null,shadow=true,receive=true}={}){if(LITE){size=size>=700?700:size>=350?350:lo?150:280;far*=.62}Object.assign(this,{geo,mat,size,far,lo,shadow,receive,m:new Map()})}
  add(m,color){const x=m.elements[12],z=m.elements[14],k=floor(x/this.size)+','+floor(z/this.size);(this.m.get(k)||this.m.set(k,[]).get(k)).push([m,color])}
- build(){for(const l of this.m.values()){const im=new T.InstancedMesh(this.geo,this.mat,l.length);l.forEach(([m,c],i)=>{im.setMatrixAt(i,m);if(c)im.setColorAt(i,c)});im.castShadow=this.shadow&&!(LITE&&this.lo);im.receiveShadow=this.receive;im.computeBoundingSphere();scene.add(im);if(this.far)smallB.push([im,this.lo?NEAR:this.far,im.boundingSphere.center,0]);if(this.lo){const q=new T.InstancedMesh(this.lo,this.mat,l.length);q.instanceMatrix=im.instanceMatrix;q.instanceColor=im.instanceColor;q.boundingSphere=im.boundingSphere;q.receiveShadow=true;q.castShadow=LITE;scene.add(q);if(LITE){const z=new T.InstancedMesh(this.lo,shOnly,l.length);z.instanceMatrix=im.instanceMatrix;z.boundingSphere=im.boundingSphere;z.castShadow=true;scene.add(z);smallB.push([z,NEAR,im.boundingSphere.center,0])}smallB.push([q,this.far,im.boundingSphere.center,NEAR+PADB])}}}}
+ build(){for(const l of this.m.values()){const im=new T.InstancedMesh(this.geo,this.mat,l.length);l.forEach(([m,c],i)=>{im.setMatrixAt(i,m);if(c)im.setColorAt(i,c)});im.castShadow=this.shadow;im.receiveShadow=this.receive;im.computeBoundingSphere();scene.add(im);if(this.far)smallB.push([im,this.lo?NEAR:this.far,im.boundingSphere.center,0]);if(this.lo){const q=new T.InstancedMesh(this.lo,this.mat,l.length);q.instanceMatrix=im.instanceMatrix;q.instanceColor=im.instanceColor;q.boundingSphere=im.boundingSphere;q.receiveShadow=true;q.castShadow=LITE;scene.add(q);smallB.push([q,this.far,im.boundingSphere.center,NEAR+PADB])}}}}
 
 /* ───────── Zemin, yol, su ───────── */
 const roadMat=inject(new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),{
@@ -395,7 +395,8 @@ const carMat=inject(vMat({roughness:.28,metalness:.35}),{color:'float cd_=distan
 const CARCOL=['#f2f2ef','#f2f2ef','#1b1d20','#1b1d20','#63696e','#a4aaae','#a11722','#173f86','#2f5a4a','#8a9aa3','#c56a1d'].map(C);
 const parked=[[sedanG,SEDAN,[1.4,-1.38],.34,.92],[vanG,VAN,[1.62,-1.55],.37,.99],[suvG,SUV,[1.36,-1.33],.39,.95],[hatchG,HATCH,[1.22,-1.2],.33,.895]].map(([g,st,ax,r,w])=>new Batch(g,carMat,{far:240,lo:mergeGeometries([loft(st),...ax.flatMap(z=>[-1,1].map(s=>kp(2,cyl(r,r,.2,8),RUB,s*(w-.07),r,z,0,0,PI/2)))])}));
 
-if(LITE)for(const[k,f]of Object.entries({balc:190,balk:190,plant:140,solar:260,ac:260,chim:300,cyp:300,tank:340})){B[k].far=f;if(f<260)B[k].shadow=false}
+if(LITE)for(const[k,f]of Object.entries({balc:190,balk:190,plant:140,solar:260,ac:260,chim:300,cyp:300,tank:340})){B[k].far=f;B[k].shadow=k==='cyp'}
+if(LITE)for(const k of['bench','rail','stair','awn'])B[k].shadow=false;
 /* ───────── Şehri kur ───────── */
 const DIST=(c,r)=>c<9?(r<4?'Yenişehir':r<10?'Kulelerarası':'Eskiçarşı'):(r<3?'Limanbaşı':r<7?'Gülbahçe':r<12?'Saatkulesi':'Sahilkent');
 const VST=['Lale','Çınar','Fener','Martı','Defne','Poyraz','Yakamoz','Nar','Kestane','','Zeytin','Ihlamur','Menekşe','Sardunya','Leylek','Karanfil','Kaptan','Mercan','Yıldız','Badem','Sahil'];
@@ -404,7 +405,7 @@ const PAL={old:['#d9a273','#c97b5c','#e3c79a','#b9c4b0','#d8b0a0','#e8dcc2','#a9
 const SPEC={'8,11':'mosque','13,5':'tower','11,14':'wheel','11,8':'clock','7,6':'park','3,3':'park','16,10':'park','5,13':'park','17,4':'park','2,8':'park','14,12':'park',
  '13,10':'gas','4,5':'gas','15,3':'gas','6,12':'gas','17,13':'gas','2,1':'gas','12,6':'food','5,8':'food','16,7':'food','3,11':'food','13,13':'food','7,2':'food','13,8':'bike'};
 const places=[],PLACE={gas:1,food:1,bike:1};let FOODN=0;
-function tabela(txt,bg,fg,w,h,x,y,z,ry=0){const c=document.createElement('canvas');c.height=128;c.width=round(128*w/h);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,128);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='800 92px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText(txt,c.width/2,69,c.width-24);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+function tabela(txt,bg,fg,w,h,x,y,z,ry=0){const c=document.createElement('canvas');c.height=128;c.width=round(128*w/h);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,128);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='800 92px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText(txt,c.width/2,69,c.width-24);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);if(LITE)smallB.push([m,130,m.position,0])}
 const cells=[], anim=[];
 function landmark(k,c,r,cx,cz){
   const L=[],G=[];
@@ -765,10 +766,10 @@ function stepCar(c,dt,t){
 }
 const _m=M(),_q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_1=new T.Vector3(1,1,1),HID=M().makeScale(0,0,0).setPosition(0,-99,0);
 const inView=(x,z,far,back)=>{const dx=x-cam.position.x,dz=z-cam.position.z;return dx*dx+dz*dz<far*far&&(!playing||dx*sin(pl.a)+dz*cos(pl.a)>-back)};
-const cl=cm.map(([a],t)=>{if(!LITE||t===2)return null;const m=new T.InstancedMesh(parked[t>2?t-1:t].lo,carMat,NC[t]);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.setColorAt(0,WHI);m.slot=[];scene.add(m);cm[t][0].castShadow=false;const z=m.z=new T.InstancedMesh(m.geometry,shOnly,NC[t]);z.instanceMatrix=cm[t][0].instanceMatrix;z.castShadow=true;z.frustumCulled=false;scene.add(z);return m});   // telefonda uzaktaki araçlar sade modelle
+const cl=cm.map(([a],t)=>{if(!LITE||t===2)return null;const m=new T.InstancedMesh(parked[t>2?t-1:t].lo,carMat,NC[t]);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.setColorAt(0,WHI);m.slot=[];scene.add(m);return m});   // telefonda uzaktaki araçlar sade modelle
 function drawCars(){const n=[0,0,0,0,0],nl=[0,0,0,0,0],nh=[0,0,0,0,0];let nb=0;for(const c of cars){if(!c.on||!inView(c.x,c.z,LITE?175:280,22))continue;{const dx=cam.position.x-c.x,dz=cam.position.z-c.z,f=dx*sin(c.a)+dz*cos(c.a),q=dx*cos(c.a)-dz*sin(c.a);if(playing&&abs(f)<c.L+1&&abs(q)<1.7&&cam.position.y<(c.t===2?5:4)+groundY(c.x,c.z))continue}   // kamera aracın içindeyse çizme
     const y=groundY(c.x,c.z),yf=groundY(c.x+sin(c.a)*2,c.z+cos(c.a)*2),k=n[c.t]++,far=cl[c.t]&&hypot(c.x-cam.position.x,c.z-cam.position.z)>24,[hi,b]=cm[c.t],a=far?cl[c.t]:hi,ka=far?nl[c.t]++:nh[c.t]++;_e.set(-Math.atan2(yf-y,2),c.a,0,'YXZ');_m.compose(_v.set(c.x,min(y,yf===0?y:yf),c.z),_q.setFromEuler(_e),_1);a.setMatrixAt(ka,_m);b.setMatrixAt(k,_m);if(a.slot[ka]!==c){a.slot[ka]=c;a.setColorAt(ka,c.col);a.instanceColor.needsUpdate=true}cBeam.setMatrixAt(nb++,_m)}
-  cm.forEach(([a,b],t)=>{a.count=nh[t];b.count=n[t];a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=true;if(cl[t]){cl[t].count=nl[t];cl[t].z.count=nh[t];cl[t].instanceMatrix.needsUpdate=true}});cBeam.count=nb;cBeam.instanceMatrix.needsUpdate=true}
+  cm.forEach(([a,b],t)=>{a.count=nh[t];b.count=n[t];a.instanceMatrix.needsUpdate=b.instanceMatrix.needsUpdate=true;if(cl[t]){cl[t].count=nl[t];cl[t].instanceMatrix.needsUpdate=true}});cBeam.count=nb;cBeam.instanceMatrix.needsUpdate=true}
 cars.forEach(c=>c.idx=c.i);   // c.i trafikte kavşak numarası olur
 
 // trafik ışıkları
@@ -1290,7 +1291,7 @@ function restore(){                 // kaldığın yerden: konum, saat, eldeki i
   jobs=(Array.isArray(S.jobs)?S.jobs:[]).filter(j=>j?.stages?.[j.i]);for(const j of jobs)j.id=jid++;sel=0;rtT=0;jobSig='';for(const p of places)p.in=1}
 
 /* Kare hızı yöneticisi: basamak basamak iner [kalite, çözünürlük]. Ekranın kendi hızı (düşük güç modunda 30) açılışta ölçülür. */
-const STEP=LITE?[[2,1],[2,.85],[1,.85],[1,.72],[0,.72],[0,.6]]:[[3,1],[3,.85],[2,.85],[2,.7],[1,.7],[0,.7]];
+let STEP=LITE?[[2,1],[2,.85],[1,.85],[1,.72],[0,.72],[0,.6]]:[[3,1],[3,.85],[2,.85],[2,.7],[1,.7],[0,.7]];
 const gov={base:1/60,b:[],i:0,up:0,fail:0,bad:0,since:99,skip:30};
 // bir kalite basamağının gölgelendiricilerini arkada hazırlar; hazır olmayan basamağa geçilmez
 const warm=new Map();let rtA=null;
@@ -1298,10 +1299,11 @@ function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.
   try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
   ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
 async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
-  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{localStorage.setItem('kapida-hiz4',i)}catch{}}
+  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.cpu)localStorage.setItem('kapida-hiz4',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
-  if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1)setStep(min(STEP.length-1,gov.i+(a>want*2?2:1)))}
+  if(gov.was&&gov.since>=2){const w=gov.was;gov.was=0;if(a>w*.93&&a>want*1.13){gov.cpu=1;STEP=[...new Set(STEP.map(e=>e[0]))].map(q=>[q,1]);const k=STEP.findIndex(e=>e[0]===Q);setStep(min(k+1,STEP.length-1));return}}
+  if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1){const n=min(STEP.length-1,gov.i+(a>want*2?2:1));gov.was=STEP[n][0]===Q?a*1000/1000:0;setStep(n)}}
   else if(gov.bad=0,gov.i>0&&STEP[gov.i-1][0]===Q&&gov.fail<2&&++gov.up>=(gov.fail?60:14)){setStep(gov.i-1);gov.rose=1}}
 let sdt=1/60;const smooth=r=>{sdt+=(r-sdt)*(abs(r-sdt)>sdt*.6?.5:.12);return sdt};       // titreyen kare aralığını yumuşatır
 let last=0,hudT=0,clockT=0;
@@ -1317,6 +1319,7 @@ const game=window.game={S,pl,inp,cars,step(dt=1/60,n=1){for(let i=0;i<n;i++){clo
 {const L=[];scene.traverse(m=>{if(m.isInstancedMesh&&!m.frustumCulled)L.push(m)});const seen=new Map();let n=0;for(const m of L)if(!seen.has(m.instanceMatrix)){seen.set(m.instanceMatrix,n);n+=m.instanceMatrix.count}
  const all=new Float32Array(n*16),buf=new T.InstancedInterleavedBuffer(all,16,1);buf.setUsage(T.DynamicDrawUsage);const made=new Map();
  for(const m of L){const o=m.instanceMatrix,b=seen.get(o);if(!made.has(o)){all.set(o.array,b*16);const at=new T.InterleavedBufferAttribute(buf,16,b*16);made.set(o,at)}m.instanceMatrix=made.get(o);m.setMatrixAt=(i,x)=>{x.toArray(all,(b+i)*16)}}game.dyn=[L.length,made.size,n]}
+scene.updateMatrixWorld(true);scene.traverse(m=>{if(m.isInstancedMesh&&m.parent===scene){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false}});
 cars.forEach(c=>spawnCar(c,true));
 {let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz4')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
 visuals(.016,0);
