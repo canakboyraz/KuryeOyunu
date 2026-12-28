@@ -222,7 +222,7 @@ const roadMat=inject(new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),{
  vec3 asp=mix(vec3(.088,.087,.086),vec3(.152,.148,.142),n)*(.8+.4*n2);
  float nearR=1.-smoothstep(.008,.05,min(fw.x,fw.y));vec2 rA=mat2(.8,.6,-.6,.8)*vW.xz,rB=mat2(.36,.93,-.93,.36)*vW.xz;float agg=.5;if(nearR>0.)agg=vn(rA*29.)*.55+vn(rB*61.)*.45;asp*=1.+(agg-.5)*.9*nearR;
  float cr=smoothstep(.035,.0,abs(fbm(vW.xz*.16+3.)-.5))*.35;asp*=1.-cr*.5;
- float cm_=smoothstep(.56,.72,vn(vW.xz*.09+2.))*(1.-smoothstep(.03,.12,min(fw.x,fw.y))),crk=0.;if(cm_>0.){vec2 wq=rA*.42+vec2(vn(rB*2.3),vn(rB*2.3+9.))*.34;vec2 ci_=floor(wq),cf_=fract(wq);float m1=9.,m2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o_=vec2(float(x),float(y));vec2 e2=o_+vec2(h21(ci_+o_),h21(ci_+o_+7.))-cf_;float d2=dot(e2,e2);if(d2<m1){m2=m1;m1=d2;}else if(d2<m2)m2=d2;}crk=(1.-smoothstep(0.,.012+min(min(fw.x,fw.y),.05)*.5,sqrt(m2)-sqrt(m1)))*cm_;}asp*=1.-.38*crk;
+ 
  float ln=0.;
  // yol ekseni boyunca (l) ve enine (c) koordinatlar
  float useV=step(a.x,a.y);vec2 cl=mix(vec2(d.y,d.x),vec2(d.x,d.y),useV);vec2 f=mix(fw.yx,fw.xy,useV);
@@ -1023,7 +1023,7 @@ function shop(){$('wal').textContent=`Cüzdanda ${tl(S.money)}, toplam ${S.done}
   $('mine').hidden=S.own.length<2;$('ml').replaceChildren(...[...S.own].sort().map(k=>{const b=document.createElement('button');b.textContent=BIKES[k].n;b.className=k===S.bike?'on':'';b.onclick=()=>{ride(k);shop()};return b}));
   $('sw').replaceChildren(...['#e8402a','#ffc21a','#1f6f8b','#f4f1ea','#17191c'].map(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.ariaLabel='Renk '+c;b.onclick=()=>{S.color=c;paint.color.set(c);save();shop()};return b}));
   $('hl').replaceChildren(...Object.entries(HORNS).map(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.horn?'on':'';b.onclick=()=>{S.horn=k;save();audio();playHorn(k);for(const e of $('hl').children)e.className=e===b?'on':'';$('hn').textContent=S.snd?'Dokun, dinle ve seç':'Ses kapalı, duymak için aşağıdan aç'};return b}));$('hn').textContent=S.snd?'Dokun, dinle ve seç':'Ses kapalı, duymak için aşağıdan aç';
-  $('ql').replaceChildren(...[['oto','Oto'],['yuksek','Yüksek'],['dusuk','Düşük']].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.q?'on':'';b.onclick=()=>{S.q=k;save();gov.fail=gov.lock=gov.first=0;gov.b=[];if(k==='oto')setStep(0);else{RS=1;setQ(k==='dusuk'?0:3)}shop()};return b}))}
+  $('ql').replaceChildren(...[['oto','Oto'],['yuksek','Yüksek'],['dusuk','Düşük']].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.q?'on':'';b.onclick=()=>{S.q=k;save();gov.fail=gov.lock=gov.first=0;gov.b=[];if(k==='oto')setStep(0);else{const q=k==='dusuk'?0:LITE?2:3;if(q===Q){RS=1;setRes(1)}else{toast('Görüntü ayarı hazırlanıyor','Birkaç saniye sürebilir');warmQ(q).then(()=>{if(S.q===k){RS=1;setQ(q)}})}}shop()};return b}))}
 $('menu').onclick=()=>{const o=$('row').classList.toggle('mo');$('menu').setAttribute('aria-expanded',o);clearTimeout(menuT);if(o)menuT=setTimeout(()=>$('menu').click(),6000)};let menuT;
 $('gogal').onclick=()=>{$('shop').hidden=true;paused=false;detour=null;goTo('bike')};
 $('gar').onclick=()=>{shop();chUI();accBtn();$('shop').hidden=false;paused=true};
@@ -1335,7 +1335,7 @@ const bSize=()=>{const s=ren.getDrawingBufferSize(new T.Vector2()),k=LITE?3:2;bl
 function setRes(r){RS=r;ren.setPixelRatio(PR());ren.setSize(innerWidth,innerHeight,false);if(comp){const s=ren.getDrawingBufferSize(new T.Vector2());comp.setSize(s.x,s.y);bSize()}}
 function setQ(q){Q=q;const w=innerWidth,h=innerHeight;ren.setPixelRatio(PR());ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const sh=q>0;if(sun.castShadow!==sh)sun.castShadow=sh;const ms=q>(LITE?2:1)?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);sun.shadow.map?.dispose();sun.shadow.map=null}
-  comp?.renderTarget1.dispose();comp?.renderTarget2.dispose();bloom?.dispose();comp=null;
+  if(comp){for(const x of comp.passes)x.dispose?.();comp.dispose()}comp=null;
   if(q>(LITE?1:0)){const s=ren.getDrawingBufferSize(new T.Vector2());comp=new EffectComposer(ren,new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:q>1?4:0}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new T.Vector2(s.x/2,s.y/2),.42,.55,1);bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv );texel=vec4(min(max(texel.rgb,vec3(0.)),vec3(40.)),1.);');comp.addPass(bloom);comp.addPass(new OutputPass());bSize()}}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();setRes(RS)});
 const draw=()=>{ring();comp?comp.render():ren.render(scene,cam)};
@@ -1355,8 +1355,8 @@ const warm=new Map();let rtA=null;
 function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.compileAsync)return;const o=sun.castShadow,hid=[];scene.traverse(x=>{if(!x.visible){hid.push(x);x.visible=true}});let w;
   try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
   ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
-async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
-  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.lock)localStorage.setItem('kapida-hiz7',i)}catch{}}
+async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&playing){try{if(!gov.lock)localStorage.setItem('kapida-hiz8',i)}catch{}gov.skip=45;gov.since=0;gov.up=0;const m=min(...STEP.map(e=>e[1]));if(RS>m)setRes(max(m,RS-.12));return}if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
+  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.lock)localStorage.setItem('kapida-hiz8',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
   if(gov.was&&gov.since>=2){const w=gov.was;gov.was=0;if(a>w*.93&&a>want*1.13){gov.cpu=1;STEP=[...new Set(STEP.map(e=>e[0]))].map(q=>[q,1]);const k=STEP.findIndex(e=>e[0]===Q);setStep(min(k+1,STEP.length-1));return}}
@@ -1367,7 +1367,7 @@ function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!=
 let sdt=1/60;const smooth=r=>{sdt+=(r-sdt)*(abs(r-sdt)>sdt*.6?.5:.12);return sdt};       // titreyen kare aralığını yumuşatır
 let last=0,hudT=0,clockT=0;
 function frame(ms){
-  requestAnimationFrame(frame);if(game.manual)return;const raw=(ms-last)/1000;last=ms;const dt=clamp(smooth(min(raw,.1)),0,.05);if(document.hidden)return;
+  requestAnimationFrame(frame);if(game.manual||gpu.lost)return;const raw=(ms-last)/1000;last=ms;const dt=clamp(smooth(min(raw,.1)),0,.05);if(document.hidden)return;
   if(!paused){clockT+=dt;if(playing)update(dt);else{gt+=dt;for(const c of cars)stepCar(c,dt,gt)}visuals(dt,clockT)}else{netSend(dt);if(gal){clockT+=dt;visuals(dt,clockT)}}
   draw();
   if(playing&&!gal){hudT-=dt;if(hudT<0){hudT=.1;hud();drawMini()}}
@@ -1376,6 +1376,15 @@ function frame(ms){
 const game=window.game={S,pl,inp,cars,step(dt=1/60,n=1){for(let i=0;i<n;i++){clockT+=dt;if(playing)update(dt);visuals(dt,clockT)};if(playing){hud();drawMini()}},draw,set(o){if('hour'in o)hour=o.hour;if('wet'in o){wet=wetT=o.wet;wetNext=o.wet?hour:hour+6}},get jobs(){return jobs},get offer(){return offer},get rt(){return rt},npcs,net,toast,carN,pedN,people,bonusWins,bonusNow,dayNo,chat,say,cleanText,others,takePeer,goldRound,save,scene,solidAt,camP,HORNS,playHorn,cam,laneLine,firmUI,setFirm,places,openGal,ride,goTo,accept,talk,stops,route,setQ,ren,get paused(){return paused}};
 /* Hareketli bütün örnek tabloları tek ortak dizide durur ve dört tampona sırayla yüklenir. Kart, o an çizdiği tampona yazılınca bekler;
    sırayla kullanınca beklemez (tümleşik kartta 40 → 60 kare) */
+/* Ekran kartı bağlantısı koparsa (sürücü yenilenmesi, bellek, uyku) oyun durur, kaydeder, kart dönünce ışığı yeniden kurup daha hafif ayarla sürer */
+const gpu={lost:false,n:0,h:0};
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu.lost=true;gpu.n++;inp.g=inp.b=inp.l=inp.r=0;$('gpu').hidden=false;$('gpub').hidden=true;$('gput').textContent='Görüntü yenileniyor…';if(playing)save();
+  try{localStorage.setItem('kapida-hiz8',min(STEP.length-1,gov.i+1));localStorage.setItem('kapida-kart',JSON.stringify({n:gpu.n,t:Date.now(),q:Q,rs:RS,g:GPUN}))}catch{}
+  clearTimeout(gpu.h);gpu.h=setTimeout(()=>{if(gpu.lost){$('gput').textContent='Ekran kartı yanıt vermiyor. İlerlemen kayıtlı.';$('gpub').hidden=false}},5000)});
+canvas.addEventListener('webglcontextrestored',()=>{setTimeout(async()=>{try{sun.shadow.map?.dispose();sun.shadow.map=null;pm.dispose();envRT=null;bakeEnv();if(S.q==='oto')RS=min(RS,.85);warm.clear();rtA=null;setQ(Q);
+   const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,15000))])}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false;
+   colD=RING;draw();clearTimeout(gpu.h);last=performance.now();gov.skip=120;gpu.lost=false;$('gpu').hidden=true}catch{$('gput').textContent='Görüntü geri gelmedi. İlerlemen kayıtlı.';$('gpub').hidden=false}},60)});
+$('gpub').onclick=()=>location.reload();
 const RING=4;let ringN=0,colD=RING;const ringL=[],ringM=[],ringC=[];
 {scene.traverse(m=>{if(m.isInstancedMesh&&!m.frustumCulled)ringL.push(m)});
  const pack=(get,sz)=>{const at=new Map();let n=0;for(const m of ringL){const a=get(m);if(a&&!at.has(a)){at.set(a,n);n+=a.count}}const all=new Float32Array(n*sz);for(const[a,b]of at)all.set(a.array.subarray(0,a.count*sz),b*sz);
@@ -1386,16 +1395,16 @@ function ring(){const k=ringN++%RING,A=ringM[k],K=ringC[k];A.b.needsUpdate=true;
 ring();
 scene.updateMatrixWorld(true);scene.traverse(m=>{if(m.isInstancedMesh&&m.parent===scene){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false}});
 cars.forEach(c=>spawnCar(c,true));
-{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz7')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
+{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz8')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
 visuals(.016,0);
 // bütün gölgelendiriciler oyundan önce derlenir, yolda takılma olmaz
-{const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await(ren.compileAsync?Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,9000))]):ren.compile(scene,cam))}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false}
+{const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await(ren.compileAsync?Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,20000))]):ren.compile(scene,cam))}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false}
 {const t=[];await Promise.race([new Promise(f=>{const k=m=>{t.push(m);t.length<14?requestAnimationFrame(k):f()};requestAnimationFrame(k)}),new Promise(f=>setTimeout(f,900))]);const d=t.slice(1).map((v,i)=>v-t[i]).sort((a,b)=>a-b);if(d.length>9&&d[6]>27&&d[6]<40)gov.base=d[6]/1000}
 draw();
 /* ───────── Hesap: giriş ve cihazlar arası kayıt ─────────
    Yalnız kendi sunucunda (server/hesap.js). Sunucudaki kaydın sıra numarası rev; iki cihaz ayrı ilerlediyse oyuncuya sorulur. */
 const SRV=(window.KAPIDA_SERVER||'').replace(/\/$/,'');
-const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{acct,push,pull,speak,gov,govern,NXT,LINES,bonusTick,bonusWins,talkS,rad,RAD,radTune,radPow});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
+const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{gpu,setStep,acct,push,pull,speak,gov,govern,NXT,LINES,bonusTick,bonusWins,talkS,rad,RAD,radTune,radPow});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
 const packed=()=>{const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o};
 async function call(path,method='POST',body,tok=S.ses){try{const r=await fetch(SRV+'/api/'+path,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(tok?{authorization:'Bearer '+tok}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});return{hata:'',...(await r.json().catch(()=>({}))),st:r.status,ok:r.ok}}catch{return{st:0,ok:false,hata:'Sunucuya ulaşılamadı. İnternetini kontrol et'}}}
 function applySave(d,rev){for(const k in DEF)if(!LOCAL.includes(k)){const v=d?.[k],q=DEF[k];S[k]=v!==undefined&&(q===null||v===null||typeof v===typeof q&&Array.isArray(v)===Array.isArray(q))?JSON.parse(JSON.stringify(v)):JSON.parse(JSON.stringify(q))}
@@ -1439,7 +1448,6 @@ S.at0=S.at;startUI();accBtn();if(S.ses&&SRV){$('go').textContent='Kaydın alın�
 $('keys').textContent=matchMedia('(pointer:coarse)').matches?'Sol daire yön, sağdaki pedallar gaz ve fren. İşaretin içinde yavaşla.':'Yön: ok tuşları veya WASD. E kabul, Q geç, T sohbet, M harita, F benzin, G yemek, H korna, R radyo, Z ve X kanal.';
 if(!matchMedia('(pointer:coarse)').matches)document.body.classList.add('kb');
 $('nm').oninput=()=>{$('nerr').hidden=true};$('nm').onkeydown=e=>{if(e.key==='Enter'){$('nm').blur();$('go').click()}};
-$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;radPlay();save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin'),speak('basla',2600)};
+$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;document.body.classList.add('oyunda');radPlay();save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin'),speak('basla',2600)};
 requestAnimationFrame(frame);
-if(S.q==='oto')(async()=>{for(const q of[...new Set(STEP.map(e=>e[0]))]){if(q===Q){warm.set(q,Promise.resolve());continue}if(q>Q)continue;await warmQ(q);await new Promise(f=>setTimeout(f,300))}})();
 if(SRV)goServer(SRV.replace(/^http/,'ws')+'/canli');else{goRoom();goCloud()}
