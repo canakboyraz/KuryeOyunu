@@ -840,27 +840,37 @@ const sfx={offer(){tone(660);tone(880,.13)},pick(){tone(520);tone(780,.09);tone(
 
 /* ───────── Konuşmalar: önce ses/ klasöründeki kayıt, yoksa cihazın Türkçe sesi, o da yoksa yalnız yazı ───────── */
 const LINES={
- araba:['Şoför',.7,1.12,'Hop hemşerim, nereye!','Abi ehliyeti çekilişten mi kazandın?','Daha taksidi bitmedi bunun ya!','Çarpan da kurye, kaçan da kurye!','Sigortacın seni tanıyor mu?','Kaportaya selam mı verdin kardeş?'],
- yaya:['Yaya',1.45,1.15,'Yavaş evladım, ben paket değilim!','Ay, yüreğim ağzıma geldi!','Ayağım gitti ayağım!','Kaldırım bu kaldırım, otoban değil!','Önüne baksana be güzel kardeşim!','Beni de mi teslim edeceksin?'],
- duvar:['',1,1.12,'Duvar birden önüme çıktı!','Bu bina dün burada yoktu!','Kimse görmedi, kimse görmedi.'],
- benzin:['Pompacı',.85,1.1,'Depo doldu, cüzdan boşaldı!','Cam silmiyoruz, zaten camın yok!','Hayırlı yolculuklar, gazın bol olsun!'],
- sarj:['Pompacı',.85,1.1,'Fişi taktık, çayını iç gel!','Priz bizden, elektrik senden!'],
- yemek:['Usta',.6,1.05,'Yarasın aslanım!','Doydun mu, bir porsiyon daha?','Karnın doydu, şimdi gaza bas!','Afiyet olsun, hesabı sonra ağlarız!'],
- teslim:['Müşteri',1.3,1.1,'Ellerine sağlık, jet gibisin!','Oh be, sıcacık gelmiş!','Beş yıldız senin, çay da benden!','Kapıda kaldım sandım, sen geldin!'],
- kotu:['Müşteri',1.2,1.05,'Bu paket mi, yapboz mu?','Paketi mi salladın, kokteyl mi?'],
- gec:['Müşteri',1.2,1.05,'Ben bunu geçen hafta istemiştim.','Çayı koydum, içtim, bardağı yıkadım. Hoş geldin!'],
- acik:['',1,1.08,'Karnım zil çalıyor, melodisi de güzel.'],
- depo:['',1,1.1,'Depo kokuyla gidiyor!']};
-const VO={},talkS={t:-99,k:'',last:{},n:0};let trV=[];
+ duvar:[['kurye','Duvar birden önüme çıktı!'],['kurye','Bu bina dün burada yoktu!'],['kurye','Kimse görmedi, kimse görmedi.'],['kurye','Park ettim sayılır.'],['kurye','İyi ki kask var.']],
+ yaya:[['batu','Oha, sıyırdın geçtin!'],['batu','Kulaklığım düştü, şarkının en güzel yeriydi!'],['batu','Pardon, ben de bu şehirde yaşıyorum!'],['harun','Kaldırım bu kaldırım, otoban değil!'],['harun','Önüne baksana be güzel kardeşim!'],['harun','Beni de mi teslim edeceksin?'],['harun','Dizim zaten lodosu haber veriyordu!'],['harun','Simidim düştü, simidim!'],['teyze','Yavaş evladım, ben paket değilim!'],['teyze','Ay, yüreğim ağzıma geldi!'],['teyze','Ayağım gitti ayağım!'],['teyze','Pazar filem döküldü, domatesleri sen topla!'],['teyze','Terliği çıkarırsam görürsün sen!'],['teyze','Annen seni böyle mi yetiştirdi?'],['ece','Ay, telefonum uçuyordu!'],['ece','Saçım dağıldı, yeni yaptırmıştım!']],
+ araba:[['batu','Hop hemşerim, nereye!'],['batu','Abi ehliyeti çekilişten mi kazandın?'],['batu','Daha taksidi bitmedi bunun ya!'],['batu','Çarpan da kurye, kaçan da kurye!'],['batu','Sigortacın seni tanıyor mu?'],['batu','Kaportaya selam mı verdin kardeş?'],['batu','Ayna gitti ayna! Saçımı nerede tarayacağım şimdi?'],['batu','Sıfır arabaydı bu, daha dün aldım!'],['batu','Tampon tampona arkadaş olduk seninle.'],['batu','Yolu mu ölçüyorsun, beni mi?'],['harun','Yavrum sen motoru oyuncakçıdan mı aldın?'],['harun','Kırk yıllık şoförüm, böylesini görmedim!'],['harun','Kaçma kaçma, gel bir çay iç de konuşalım.'],['harun','Zaten çizikti, hadi neyse, git.'],['harun','Evladım, fren diye bir şey icat ettiler!']],
+ benzin:[['usta','Depo doldu, cüzdan boşaldı!'],['usta','Cam silmiyoruz, zaten camın yok!'],['usta','Hayırlı yolculuklar, gazın bol olsun!'],['usta','Fulledik abi, artık gönlün rahat olsun.'],['usta','Kontağı kapat, sohbeti aç.']],
+ sarj:[['usta','Fişi taktık, çayını iç gel!'],['usta','Priz bizden, elektrik senden!'],['usta','Motor doldu, telefonunu da takalım mı?']],
+ yemek:[['usta','Yarasın aslanım!'],['usta','Doydun mu, bir porsiyon daha?'],['usta','Karnın doydu, şimdi gaza bas!'],['usta','Afiyet olsun, hesabı sonra ağlarız!'],['usta','Acısı yakar, motoru da hızlandırır!'],['usta','Tabağı da yeseydin yeğenim.'],['usta','Ekmek bizden, doymak senden!']],
+ paket:[['usta','Al paketi, soğutma ha!'],['usta','Dikkat et, içinde emek var!'],['usta','Hadi koçum, müşteri camda bekliyor!'],['usta','Bu paket sallanmaz, duayla taşınır.'],['usta','Sosu içinde, selamı üstünde.']],
+ teslim:[['harun','Helal olsun, bizim zamanımızda atla gelirdi bu!'],['harun','Allah razı olsun evladım, kapıya kadar getirdin.'],['teyze','Ellerine sağlık, jet gibisin!'],['teyze','Oh be, sıcacık gelmiş!'],['teyze','Beş yıldız senin, çay da benden!'],['teyze','Aferin yavruma, al bu da harçlığın!'],['teyze','Üşümüşsündür sen, dur hırka vereyim.'],['ece','Uçarak mı geldin sen?'],['ece','Harikasın, az daha koltuğu yiyecektim!'],['ece','Önce koku geldi, sonra sen geldin!'],['ece','On numara, beş yıldız!'],['ece','Kapıda kaldım sandım, yetiştin!']],
+ kotu:[['harun','Bunu motorla mı getirdin, topla mı oynadın?'],['teyze','Bu paket mi, yapboz mu?'],['teyze','Pidenin yarısı kapakta kalmış evladım!'],['ece','Paketi mi salladın, kokteyl mi?'],['ece','Hamburger dümdüz olmuş, tost mu bu?'],['ece','Çorbayı çantaya mı döktün, çantayı çorbaya mı?']],
+ gec:[['harun','Seni beklerken iki bardak çay soğudu.'],['teyze','Torunum büyüdü, sen yeni geldin!'],['teyze','Çayı koydum, içtim, bardağı yıkadım. Hoş geldin!'],['ece','Ben bunu geçen hafta istemiştim.'],['ece','Uygulama iki dakika diyordu, hangi yılın iki dakikası?']],
+ acik:[['kurye','Karnım zil çalıyor, melodisi de güzel.'],['kurye','Çantadaki döner bana bakıyor.'],['kurye','Midem motordan çok ses çıkarıyor.']],
+ depo:[['kurye','Depo kokuyla gidiyor!'],['kurye','Benzin bitti bitecek, itmeye hazır ol.'],['kurye','Benzin göstergesi bana küsmüş.']],
+ basla:[['kurye','Kask tamam, çanta tamam, hadi bakalım!'],['kurye','Şehir uyanmış, ben çoktan yoldayım.'],['kurye','Bugün beş yıldızdan aşağısı kurtarmaz!']],
+ yagmur:[['kurye','Islanan ben, kuru kalan paket.'],['kurye','Yağmur da sipariş verdi galiba.']],
+ bonus:[['kurye','Bonus saati, gaza bas!'],['kurye','Para yağıyor, çantayı aç!']],
+ trafik:[['kurye','Trafik değil, otopark burası.'],['kurye','Kornayla yol açılsaydı, çoktan varmıştım.']]};
+// konuşanlar: [görünen ad, cihaz sesi perdesi, hızı]
+const WHO={batu:['Genç',.85,1.15],harun:['Amca',.6,1.02],teyze:['Teyze',1.3,1.05],ece:['Müşteri',1.5,1.12],usta:['Usta',.65,1.06],kurye:['',1,1.1]};
+const talkS={t:-99,k:'',last:{},n:0,src:null},NXT={},BAG={};let trV=[];
 const syn=window.speechSynthesis,getV=()=>{try{trV=syn.getVoices().filter(v=>/^tr/i.test(v.lang))}catch{}};if(syn){getV();syn.addEventListener?.('voiceschanged',getV)}
-// ses/ klasöründeki kayıtlar: anahtar+sıra ('araba0' → ses/araba0.mp3); oyun başlayınca arkada yüklenir
-const VOF=[];const loadVO=()=>{if(!ac||loadVO.d)return;loadVO.d=1;for(const f of VOF)fetch('./ses/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>VO[f]=b).catch(()=>{})};
-function speak(k,late=0){const L=LINES[k];if(!playing||!S.talk)return;if(late)return void setTimeout(()=>speak(k),late);
+// Her replik iki okuyuşla kayıtlı: ses/araba0a.mp3, ses/araba0b.mp3. Bellek dolmasın diye her durum için yalnız sıradaki kayıt hazır bekler;
+// torba boşalmadan aynı replik ikinci kez gelmez.
+function prep(k){let B=BAG[k];if(!B?.length){const l=NXT[k]?.i;B=BAG[k]=LINES[k].map((_,i)=>i).sort(()=>Math.random()-.5);if(B[B.length-1]===l&&B.length>1)B.unshift(B.pop())}
+  const x=NXT[k]={i:B.pop(),b:null};if(ac&&S.snd&&S.talk)fetch(`./ses/${k}${x.i}${Math.random()<.5?'a':'b'}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>x.b=b).catch(()=>{});return x}
+const loadVO=()=>{if(ac)for(const k in LINES)if(!NXT[k]?.b)prep(k)};
+function speak(k,late=0){if(!playing||!S.talk)return;if(late)return void setTimeout(()=>speak(k),late);
   const n=performance.now()/1000;if(n-talkS.t<(k===talkS.k?4.5:2.4))return;talkS.t=n;talkS.k=k;
-  let i=floor(Math.random()*(L.length-3));if(i===talkS.last[k])i=(i+1)%(L.length-3);talkS.last[k]=i;const tx=L[3+i],who=L[0]||S.name,e=$('say');
-  e.replaceChildren(Object.assign(document.createElement('b'),{textContent:who}),' '+tx);e.classList.add('on');clearTimeout(talkS.h);talkS.h=setTimeout(()=>e.classList.remove('on'),2600);talkS.n++;
-  if(!S.snd)return;const b=VO[k+i];if(b&&ac){const q=ac.createBufferSource(),g=ac.createGain();q.buffer=b;g.gain.value=1.9;q.connect(g).connect(mg);q.start();return}
-  if(syn&&trV.length)try{syn.cancel();const u=new SpeechSynthesisUtterance(tx);u.voice=trV[(k.length+i)%trV.length];u.lang='tr-TR';u.pitch=L[1];u.rate=L[2];u.volume=1;syn.speak(u)}catch{}}
+  const x=NXT[k]||prep(k),[w,tx]=LINES[k][x.i],W=WHO[w],who=k==='araba'?'Şoför':k==='benzin'||k==='sarj'?'Pompacı':w==='ece'&&k==='yaya'?'Yaya':W[0]||S.name,e=$('say');prep(k);
+  e.replaceChildren(Object.assign(document.createElement('b'),{textContent:who}),' '+tx);e.classList.add('on');clearTimeout(talkS.h);talkS.h=setTimeout(()=>e.classList.remove('on'),max(2600,(x.b?.duration||0)*1000+500));talkS.n++;
+  if(!S.snd)return;if(x.b&&ac){const q=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,o=talkS.src;if(o){o.g.gain.setTargetAtTime(0,t,.03);try{o.q.stop(t+.15)}catch{}}q.buffer=x.b;g.gain.value=1.6;q.connect(g).connect(mg);q.start();talkS.src={q,g};q.onended=()=>{if(talkS.src?.q===q)talkS.src=null};return}
+  if(syn&&trV.length)try{syn.cancel();const u=new SpeechSynthesisUtterance(tx);u.voice=trV[(w.length+k.length)%trV.length];u.lang='tr-TR';u.pitch=W[1];u.rate=W[2];u.volume=1;syn.speak(u)}catch{}}
 // iPhone sesi yalnız dokunuşla açar: ilk başlatmada boş bir cümle
 const wakeVoice=()=>{if(syn&&S.snd&&!talkS.w){talkS.w=1;getV();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch{}}};
 
@@ -946,7 +956,7 @@ function firmUI(){const first=S.firm===null;$('fh').textContent=first?'Hangi fir
   $('fp').textContent=first?'Üçü de az öder. Düzgün teslimatla puan topla, daha iyi firmalar seni istesin.':`${S.pts} firma puanın var, son 20 teslimat ortalaman ${S.last.length?starAvg().toFixed(1).replace('.',','):'henüz yok'}. 5 yıldız +12, 4 yıldız +5; 2 yıldız −8, 1 yıldız −15, iptal −20.`;
   $('fc').hidden=first;$('fl').replaceChildren(...FIRMS.map((f,k)=>[f,k]).filter(([f])=>!first||!f.pts).map(([f,k])=>{const e=document.createElement('div'),ok=firmOK(f),on=S.firm===k;e.className='fi'+(ok?'':' lk');
     e.innerHTML=BAGI(f)+`<div><b>${f.n}</b><em>Ücret ×${x1(f.pay)}</em><span>${f.d}</span></div>`;
-    if(ok){const b=document.createElement('button');b.textContent=on?'Çalışıyorsun':first?'Seç':'Geç';b.disabled=on;b.onclick=()=>{if(jobs.some(j=>j.firm)){$('fp').textContent='Önce elindeki firma siparişini teslim et, sonra geçebilirsin.';$('firms').firstElementChild.scrollTop=0;return}S.firm=k;setFirm(k);if(offer)hideOffer(3);save();sfx.pick();$('firms').hidden=true;paused=false;toast(f.n+' çantası sırtında','Ücret ×'+x1(f.pay)+'. '+f.d)};e.append(b)}
+    if(ok){const b=document.createElement('button');b.textContent=on?'Çalışıyorsun':first?'Seç':'Geç';b.disabled=on;b.onclick=()=>{if(jobs.some(j=>j.firm)){$('fp').textContent='Önce elindeki firma siparişini teslim et, sonra geçebilirsin.';$('firms').firstElementChild.scrollTop=0;return}S.firm=k;setFirm(k);if(offer)hideOffer(3);save();sfx.pick();$('firms').hidden=true;paused=false;toast(f.n+' çantası sırtında','Ücret ×'+x1(f.pay)+'. '+f.d);speak('basla',900)};e.append(b)}
     else{const q=document.createElement('div');q.className='rq';q.innerHTML=[[`${min(S.pts,f.pts)}/${f.pts} puan`,S.pts/f.pts],[`Ortalama ${S.last.length?starAvg().toFixed(1).replace('.',','):'0'}/${String(f.star).replace('.',',')} yıldız`+(S.last.length<10?`, ${S.last.length}/10 teslimat`:''),S.last.length<10?S.last.length/10*.9:starAvg()>=f.star?1:starAvg()/5*.95],...(f.bike?[[`En az ${BIKES[f.bike].n}`,max(...S.own)>=f.bike?1:0]]:[])].map(([t,v])=>`<span class="${v>=1?'ok':''}">${t}</span><div class="bar"><i style="width:${clamp(v,0,1)*100}%"></i></div>`).join('');e.append(q)}
     return e}));$('firms').hidden=false;paused=true}
 $('firm').onclick=firmUI;
@@ -967,7 +977,7 @@ function shop(){$('wal').textContent=`Cüzdanda ${tl(S.money)}, toplam ${S.done}
   $('mine').hidden=S.own.length<2;$('ml').replaceChildren(...[...S.own].sort().map(k=>{const b=document.createElement('button');b.textContent=BIKES[k].n;b.className=k===S.bike?'on':'';b.onclick=()=>{ride(k);shop()};return b}));
   $('sw').replaceChildren(...['#e8402a','#ffc21a','#1f6f8b','#f4f1ea','#17191c'].map(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.ariaLabel='Renk '+c;b.onclick=()=>{S.color=c;paint.color.set(c);save();shop()};return b}));
   $('hl').replaceChildren(...Object.entries(HORNS).map(([k,[n]])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.horn?'on':'';b.onclick=()=>{S.horn=k;save();audio();playHorn(k);for(const e of $('hl').children)e.className=e===b?'on':'';$('hn').textContent=S.snd?'Dokun, dinle ve seç':'Ses kapalı, duymak için aşağıdan aç'};return b}));$('hn').textContent=S.snd?'Dokun, dinle ve seç':'Ses kapalı, duymak için aşağıdan aç';
-  $('ql').replaceChildren(...[['oto','Oto'],['yuksek','Yüksek'],['dusuk','Düşük']].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.q?'on':'';b.onclick=()=>{S.q=k;save();gov.fail=0;gov.b=[];if(k==='oto')setStep(0);else{RS=1;setQ(k==='dusuk'?0:3)}shop()};return b}))}
+  $('ql').replaceChildren(...[['oto','Oto'],['yuksek','Yüksek'],['dusuk','Düşük']].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===S.q?'on':'';b.onclick=()=>{S.q=k;save();gov.fail=gov.lock=gov.first=0;gov.b=[];if(k==='oto')setStep(0);else{RS=1;setQ(k==='dusuk'?0:3)}shop()};return b}))}
 $('menu').onclick=()=>{const o=$('row').classList.toggle('mo');$('menu').setAttribute('aria-expanded',o);clearTimeout(menuT);if(o)menuT=setTimeout(()=>$('menu').click(),6000)};let menuT;
 $('gogal').onclick=()=>{$('shop').hidden=true;paused=false;detour=null;goTo('bike')};
 $('gar').onclick=()=>{shop();chUI();accBtn();$('shop').hidden=false;paused=true};
@@ -976,8 +986,8 @@ document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{b.closest('.modal'
 const sndUI=()=>{$('snd').textContent=S.snd?'Açık':'Kapalı';$('snd').className=S.snd?'on':''};sndUI();
 const chUI=()=>{$('cht').textContent=S.chat?'Açık':'Kapalı';$('cht').className=S.chat?'on':'';$('unm').hidden=!S.mute.length;$('unm').textContent=`Susturulanları aç (${S.mute.length})`;$('cbtn').hidden=!net.on||!S.chat};
 $('cht').onclick=()=>{S.chat=!S.chat;chUI();save()};$('unm').onclick=()=>{S.mute=[];chUI();save()};
-const tkUI=()=>{$('tk').textContent=S.talk?'Açık':'Kapalı';$('tk').className=S.talk?'on':''};tkUI();$('tk').onclick=()=>{S.talk=!S.talk;if(!S.talk)try{syn?.cancel()}catch{}tkUI();save()};
-$('snd').onclick=()=>{S.snd=!S.snd;if(mg)mg.gain.value=S.snd?.5:0;sndUI();save()};
+const tkUI=()=>{$('tk').textContent=S.talk?'Açık':'Kapalı';$('tk').className=S.talk?'on':''};tkUI();$('tk').onclick=()=>{S.talk=!S.talk;if(!S.talk)try{syn?.cancel();talkS.src?.q.stop()}catch{}else loadVO();tkUI();save()};
+$('snd').onclick=()=>{S.snd=!S.snd;if(mg)mg.gain.value=S.snd?.5:0;if(S.snd)loadVO();sndUI();save()};
 
 /* ───────── Harita ───────── */
 const MS=.5,mapC=document.createElement('canvas');{const pad=60;mapC.width=(lx1-lx0+pad*2)*MS;mapC.height=(lz1-lz0+pad*2)*MS;const x=mapC.getContext('2d');x.scale(MS,MS);x.translate(-lx0+pad,-lz0+pad);x.fillStyle='#8fc3cf';x.fillRect(-2000,-2000,4000,4000);x.fillStyle='#fffdf8';x.fillRect(lx0,lz0,sx0-lx0,lz1-lz0);x.fillRect(sx1,lz0,lx1-sx1,lz1-lz0);for(const j of BR)x.fillRect(sx0,Z(j)-8,sx1-sx0,16);for(const c of cells){x.fillStyle=c.type==='park'||c.type==='tower'||c.type==='wheel'?'#a9cc8a':c.type==='b'?(c.c<9&&c.r>=10?'#e6cdb0':'#ddd8cc'):'#cfc4b0';x.fillRect(X(c.c)+7,Z(c.r)+7,P-14,P-14)}mapC.pad=pad}
@@ -1042,7 +1052,7 @@ function score(st,pt){S.pts=max(0,S.pts+pt);S.last.push(st);if(S.last.length>20)
 let shT_=0,curb=0;
 function shake(dt,tr){const v=abs(pl.v),g=groundY(pl.x,pl.z),step=abs(g-curb)>.1&&!isBridgeZ(pl.z)&&v>6;curb=g;shT_-=dt;
   for(const j of jobs){if(!(j.lv>3)||!(j.i>0||j.stages[0].k!=='pick'))continue;const k=(j.lv-3)*(j.liq?1.3:1)*(1-S.up.canta*.22)*(bk().safe||1)*(j.firm?fm().safe||1:1);let d=0;if(inp.b&&pl.v>9)d+=1.7*dt;if(v*abs(tr)>19)d+=2*dt;if(step)d+=1.1;if(!d)continue;j.cond=max(0,j.cond-d*k);j.shk=(j.shk||0)+d*k;if(j.shk>2&&shT_<0){j.shk=0;shT_=9;toast(j.liq?'İçecek dökülüyor':'Paket sarsılıyor','Yumuşak fren yap, virajı yavaş al')}}}
-function advance(j){const s=j.stages[j.i];if(j.i<j.stages.length-1){j.i++;rtT=0;if(s.k==='pick'){toast('Paket sende',j.stages[j.i].addr+', '+j.stages[j.i].d);sfx.pick()}else if(s.k==='find'){toast('Pamuk bulundu!','Sahibine götür');sfx.cat()}else{tone(880,0,.2);if(s.k==='drop')toast('Teslim edildi','Sıradaki: '+j.stages[j.i].addr)}}else finish(j,true)}
+function advance(j){const s=j.stages[j.i];if(j.i<j.stages.length-1){j.i++;rtT=0;if(s.k==='pick'){toast('Paket sende',j.stages[j.i].addr+', '+j.stages[j.i].d);sfx.pick();speak('paket',450)}else if(s.k==='find'){toast('Pamuk bulundu!','Sahibine götür');sfx.cat()}else{tone(880,0,.2);if(s.k==='drop')toast('Teslim edildi','Sıradaki: '+j.stages[j.i].addr)}}else finish(j,true)}
 function update(dt){
   gt+=dt;const pw=wet;
   if(net.on){const d=(sharedHour()-hour+24)%24;hour+=d>22?0:min(d,dt*1.5+dt/60)}   // çevrimiçinde ortak saate hızlıca yetiş
@@ -1051,9 +1061,10 @@ function update(dt){
   if(hour>=24){hour-=24;wetNext=rr(6,20);if(!net.on)newDay(null)}
   if(net.on){const k=dayNo();if(S.dkey===null)S.dkey=k;else if(S.dkey!==k)newDay(k)}     // çevrimiçinde gün herkeste aynı anda değişir
   bonusTick();
+  jamT=rushOn===1&&abs(pl.v)<2.5&&jobs.length&&cars.some(c=>c.on&&abs(c.x-pl.x)+abs(c.z-pl.z)<11)?jamT+dt:0;if(jamT>5&&gt-jamL>90){jamL=gt;speak('trafik')}
   {const r_=hour>=12&&hour<18?1:hour>=22||hour<5?2:0;if(r_!==rushOn){if(rushOn!==null&&r_)toast(r_>1?'Şehir sakinleşti':'Trafik yoğunlaştı',r_>1?'Yollar boş, gaz serbest':'18.00’e kadar yollar kalabalık, süreler biraz uzun');rushOn=r_}}
   if(net.on)wetT=sharedRain()?1:0;else if(hour>wetNext&&hour<wetNext+.1)wetT=1;if(!net.on&&wetT&&(hour>wetNext+2.6||hour<wetNext-1)){wetT=0;wetNext=hour+rr(5,11)}
-  wet=lerp(wet,wetT,1-Math.exp(-dt*.25));if(wet<.002)wet=0;if(pw<.4&&wet>=.4)toast('Yağmur başladı','Yollar kaygan, siparişler %25 zamlı');
+  wet=lerp(wet,wetT,1-Math.exp(-dt*.25));if(wet<.002)wet=0;if(pw<.4&&wet>=.4)toast('Yağmur başladı','Yollar kaygan, siparişler %25 zamlı'),speak('yagmur',900);
   // sürüş
   const st=clamp(inp.r-inp.l+inp.joy,-1,1);pl.st+=(st-pl.st)*min(1,dt*9);
   const vm=vmax(),grip=1-wet*(.38-S.up.fren*.1),walk=groundY(pl.x,pl.z)===.16;
@@ -1259,9 +1270,9 @@ const leftS=h=>max(0,round((h-dayHour())*60));                 // oyun saati →
 function bonusWins(d){const L=[];if(h01(d*3+11)<.88)L.push(7+h01(d*3+12)*6);if(h01(d*3+13)<.6)L.push(15+h01(d*3+14)*5.5);
   return L.map((a,i)=>{const q=h01(d*5+21+i);return{a,b:a+3,m:q<.55?1.5:q<.9?2:3}})}
 const bonusNow=()=>{const h=dayHour();return bonusWins(dayId()).find(w=>h>=w.a&&h<w.b)||null};
-let bonOn=null,rushOn=null;
+let bonOn=null,rushOn=null,jamT=0,jamL=-99;
 function bonusTick(){const w=bonusNow(),k=w?dayId()+':'+w.a:null;if(k===bonOn)return;const was=bonOn;bonOn=k;
-  if(w){toast('Bonus saat başladı! Ücret ×'+x1(w.m).replace(',00',''),mmss(leftS(w.b))+' boyunca teslim ettiğin her pakette');[660,880,1100,1320].forEach((f,i)=>tone(f,i*.09,.2));native('kapidaHaptic','success')}
+  if(w){toast('Bonus saat başladı! Ücret ×'+x1(w.m).replace(',00',''),mmss(leftS(w.b))+' boyunca teslim ettiğin her pakette');[660,880,1100,1320].forEach((f,i)=>tone(f,i*.09,.2));native('kapidaHaptic','success');speak('bonus',1100)}
   else if(was)toast('Bonus saat bitti','Yenisi her an başlayabilir')}
 function newDay(k){if(S.dc)toast(`${GUN[(S.dkey??S.day-1)%7]} bitti`,`${S.dc} paket, ${tl(S.today)} kazandın`);S.day++;S.today=0;S.dc=0;S.dkey=k;save()}
 function countPack(){S.dc++;const t=TIER.find(t=>t[0]===S.dc);if(!t)return;const v=tierPay(t[1]);S.money+=v;S.today+=v;setTimeout(()=>{toast(`Günün primi: +${tl(v)}`,`Bugün ${t[0]} paket attın`+(t===TIER[2]?', bütün hedefler tamam':`, sıradaki hedef ${TIER[TIER.indexOf(t)+1][0]} paket`));sfx.cash()},3200)}
@@ -1299,11 +1310,13 @@ function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.
   try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
   ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
 async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
-  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.cpu)localStorage.setItem('kapida-hiz5',i)}catch{}}
+  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{if(!gov.lock)localStorage.setItem('kapida-hiz6',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
   if(gov.was&&gov.since>=2){const w=gov.was;gov.was=0;if(a>w*.93&&a>want*1.13){gov.cpu=1;STEP=[...new Set(STEP.map(e=>e[0]))].map(q=>[q,1]);const k=STEP.findIndex(e=>e[0]===Q);setStep(min(k+1,STEP.length-1));return}}
-  if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1){const n=min(STEP.length-1,gov.i+(a>want*2?2:1));gov.was=STEP[n][0]===Q?a*1000/1000:0;setStep(n)}}
+  // en alta inmek işe yaramadıysa sınır başka yerde: net ve gölgeli orta ayara dön, orada kal
+  if(gov.lock)return;if(gov.i===STEP.length-1&&gov.first&&gov.since>=3){const f=gov.first;gov.first=0;if(a>want*1.13&&a>f*.72){gov.lock=1;STEP=[[LITE?1:2,1]];setStep(0);return}}
+  if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1){const n=min(STEP.length-1,gov.i+(a>want*2?2:1));gov.was=0;gov.first||=a;setStep(n)}}
   else if(gov.bad=0,gov.i>0&&STEP[gov.i-1][0]===Q&&gov.fail<2&&++gov.up>=(gov.fail?60:14)){setStep(gov.i-1);gov.rose=1}}
 let sdt=1/60;const smooth=r=>{sdt+=(r-sdt)*(abs(r-sdt)>sdt*.6?.5:.12);return sdt};       // titreyen kare aralığını yumuşatır
 let last=0,hudT=0,clockT=0;
@@ -1327,7 +1340,7 @@ function ring(){const k=ringN++%RING,A=ringM[k],K=ringC[k];A.b.needsUpdate=true;
 ring();
 scene.updateMatrixWorld(true);scene.traverse(m=>{if(m.isInstancedMesh&&m.parent===scene){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false}});
 cars.forEach(c=>spawnCar(c,true));
-{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz5')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
+{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz6')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
 visuals(.016,0);
 // bütün gölgelendiriciler oyundan önce derlenir, yolda takılma olmaz
 {const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await(ren.compileAsync?Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,9000))]):ren.compile(scene,cam))}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false}
@@ -1336,7 +1349,7 @@ draw();
 /* ───────── Hesap: giriş ve cihazlar arası kayıt ─────────
    Yalnız kendi sunucunda (server/hesap.js). Sunucudaki kaydın sıra numarası rev; iki cihaz ayrı ilerlediyse oyuncuya sorulur. */
 const SRV=(window.KAPIDA_SERVER||'').replace(/\/$/,'');
-const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{acct,push,pull,speak,gov,govern,VO,talkS});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
+const acct={mail:'',busy:false,soon:false,t:0,hold:false,pend:null};Object.assign(game,{acct,push,pull,speak,gov,govern,NXT,LINES,bonusTick,bonusWins,talkS});Object.defineProperties(game,{RS:{get:()=>RS},Q:{get:()=>Q}});
 const packed=()=>{const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o};
 async function call(path,method='POST',body,tok=S.ses){try{const r=await fetch(SRV+'/api/'+path,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(tok?{authorization:'Bearer '+tok}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});return{hata:'',...(await r.json().catch(()=>({}))),st:r.status,ok:r.ok}}catch{return{st:0,ok:false,hata:'Sunucuya ulaşılamadı. İnternetini kontrol et'}}}
 function applySave(d,rev){for(const k in DEF)if(!LOCAL.includes(k)){const v=d?.[k],q=DEF[k];S[k]=v!==undefined&&(q===null||v===null||typeof v===typeof q&&Array.isArray(v)===Array.isArray(q))?JSON.parse(JSON.stringify(v)):JSON.parse(JSON.stringify(q))}
@@ -1380,7 +1393,7 @@ S.at0=S.at;startUI();accBtn();if(S.ses&&SRV){$('go').textContent='Kaydın alın�
 $('keys').textContent=matchMedia('(pointer:coarse)').matches?'Sol daire yön, sağdaki pedallar gaz ve fren. İşaretin içinde yavaşla.':'Yön: ok tuşları veya WASD. E kabul, Q geç, T sohbet, M harita, F benzin, G yemek, H korna.';
 if(!matchMedia('(pointer:coarse)').matches)document.body.classList.add('kb');
 $('nm').oninput=()=>{$('nerr').hidden=true};$('nm').onkeydown=e=>{if(e.key==='Enter'){$('nm').blur();$('go').click()}};
-$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin')};
+$('go').onclick=()=>{const n=cleanName($('nm').value);if(n.length<2){$('nerr').hidden=false;$('nm').focus();return}S.name=n;$('nm').blur();audio();wakeVoice();loadVO();if(S.pos||S.jobs.length)restore();playing=true;save();$('start').hidden=true;$('hud').hidden=false;curD='';jobSig='';hud();if(S.firm===null)firmUI();else toast('Hoş geldin '+S.name,'Gezerken mercan işaretli kişilerden görev alabilirsin'),speak('basla',2600)};
 requestAnimationFrame(frame);
 if(S.q==='oto')(async()=>{for(const q of[...new Set(STEP.map(e=>e[0]))]){if(q===Q){warm.set(q,Promise.resolve());continue}if(q>Q)continue;await warmQ(q);await new Promise(f=>setTimeout(f,300))}})();
 if(SRV)goServer(SRV.replace(/^http/,'ws')+'/canli');else{goRoom();goCloud()}
