@@ -1,0 +1,33 @@
+# Cloudflare: bu dosya deponun kökünde durur, "npx wrangler deploy" her şeyi birlikte yayınlar.
+name = "kapida"
+main = "server/worker.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "Web"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/canli", "/yonetim", "/yonetim/*"]
+
+[[durable_objects.bindings]]
+name = "SEHIR"
+class_name = "Sehir"
+
+[[durable_objects.bindings]]
+name = "OFIS"
+class_name = "Ofis"
+
+[[durable_objects.bindings]]
+name = "HESAP"
+class_name = "Hesap"
+
+[[durable_objects.bindings]]
+name = "SINIR"
+class_name = "Sinir"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sehir", "Ofis"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Hesap", "Sinir"]
