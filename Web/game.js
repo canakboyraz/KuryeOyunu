@@ -1298,7 +1298,7 @@ function warmQ(q){if(warm.has(q))return warm.get(q);const pr=(async()=>{if(!ren.
   try{sun.castShadow=q>0;if(q>(LITE?1:0))ren.setRenderTarget(comp?comp.renderTarget1:(rtA??=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType})));w=ren.compileAsync(scene,cam)}catch{}
   ren.setRenderTarget(null);sun.castShadow=o;for(const x of hid)x.visible=false;await Promise.race([w,new Promise(f=>setTimeout(f,12000))])})();warm.set(q,pr);return pr}
 async function setStep(i){const[q,r]=STEP[i];gov.i=i;if(q!==Q&&!gov.busy){gov.busy=1;await warmQ(q);gov.busy=0;if(gov.i!==i||S.q!=='oto')return}
-  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{localStorage.setItem('kapida-hiz3',i)}catch{}}
+  gov.skip=q===Q?12:45;gov.since=0;gov.up=0;if(q!==Q){RS=r;setQ(q)}else setRes(r);try{localStorage.setItem('kapida-hiz4',i)}catch{}}
 function govern(raw){if(S.q!=='oto'||raw>.5||gov.busy)return;if(paused||gov.pl!==playing){gov.pl=playing;gov.skip=max(gov.skip,75);gov.b=[];return}if(gov.skip>0){gov.skip--;return}gov.b.push(raw);if(gov.b.length<45)return;
   const b=gov.b.sort((x,y)=>x-y),a=b.slice(9,-9).reduce((x,y)=>x+y)/(b.length-18);gov.b=[];gov.ms=a*1000;gov.since++;const want=max(gov.base,1/60);
   if(a>want*1.13){if(++gov.bad<2)return;gov.bad=0;if(gov.rose&&gov.since<6)gov.fail++;gov.rose=0;if(gov.i<STEP.length-1)setStep(min(STEP.length-1,gov.i+(a>want*2?2:1)))}
@@ -1313,8 +1313,12 @@ function frame(ms){
   govern(raw);
 }
 const game=window.game={S,pl,inp,cars,step(dt=1/60,n=1){for(let i=0;i<n;i++){clockT+=dt;if(playing)update(dt);visuals(dt,clockT)};if(playing){hud();drawMini()}},draw,set(o){if('hour'in o)hour=o.hour;if('wet'in o){wet=wetT=o.wet;wetNext=hour}},get jobs(){return jobs},get offer(){return offer},get rt(){return rt},npcs,net,toast,carN,pedN,people,bonusWins,bonusNow,dayNo,chat,say,cleanText,others,takePeer,goldRound,save,scene,solidAt,camP,HORNS,playHorn,cam,laneLine,firmUI,setFirm,places,openGal,ride,goTo,accept,talk,stops,route,setQ,ren,get paused(){return paused}};
+/* Hareketli bütün örnek tabloları tek ortak tampona taşınır: karede ~23 yerine 1 yükleme. Tümleşik kartlarda her yükleme bekleme demek */
+{const L=[];scene.traverse(m=>{if(m.isInstancedMesh&&!m.frustumCulled)L.push(m)});const seen=new Map();let n=0;for(const m of L)if(!seen.has(m.instanceMatrix)){seen.set(m.instanceMatrix,n);n+=m.instanceMatrix.count}
+ const all=new Float32Array(n*16),buf=new T.InstancedInterleavedBuffer(all,16,1);buf.setUsage(T.DynamicDrawUsage);const made=new Map();
+ for(const m of L){const o=m.instanceMatrix,b=seen.get(o);if(!made.has(o)){all.set(o.array,b*16);const at=new T.InterleavedBufferAttribute(buf,16,b*16);made.set(o,at)}m.instanceMatrix=made.get(o);m.setMatrixAt=(i,x)=>{x.toArray(all,(b+i)*16)}}game.dyn=[L.length,made.size,n]}
 cars.forEach(c=>spawnCar(c,true));
-{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz3')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
+{let i=0;try{i=clamp(+localStorage.getItem('kapida-hiz4')||0,0,STEP.length-1)}catch{}let[q,r]=STEP[i];if(S.q!=='oto'){q=S.q==='dusuk'?0:LITE?2:3;r=1;i=0}gov.i=i;RS=r;setQ(q)}
 visuals(.016,0);
 // bütün gölgelendiriciler oyundan önce derlenir, yolda takılma olmaz
 {const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{if(comp)ren.setRenderTarget(comp.renderTarget1);await(ren.compileAsync?Promise.race([ren.compileAsync(scene,cam),new Promise(f=>setTimeout(f,9000))]):ren.compile(scene,cam))}catch{}ren.setRenderTarget(null);for(const o of hid)o.visible=false}
